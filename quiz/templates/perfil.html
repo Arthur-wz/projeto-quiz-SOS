@@ -1,0 +1,605 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#06132d">
+    <title>Meu perfil | Quiz SOS</title>
+
+    <style>
+        :root {
+            --bg: #030b1b;
+            --surface: #071630;
+            --card: #0a1b3d;
+            --hover: #10264d;
+            --border: #20395e;
+            --text: #f2f5ff;
+            --muted: #aebed9;
+            --gold: #ffd166;
+            --gold-hover: #ffbf3f;
+            --green: #73e0ad;
+            --red: #ff9aa5;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 30px 18px;
+            background:
+                radial-gradient(ellipse at 85% 0%, #17265a 0, transparent 36%),
+                var(--bg);
+            color: var(--text);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            line-height: 1.6;
+        }
+
+        button, input { font: inherit; }
+        a { color: inherit; text-decoration: none; }
+
+        .page {
+            width: min(950px, 100%);
+            margin: 0 auto;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+        }
+
+        .brand-mark {
+            display: grid;
+            place-items: center;
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            background: var(--gold);
+            color: #101a30;
+            font-size: 1.2rem;
+        }
+
+        .back-link, .edit-button, .cancel-button {
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: var(--surface);
+            color: var(--muted);
+            padding: 10px 16px;
+            cursor: pointer;
+            font-weight: 750;
+            transition: .2s;
+        }
+
+        .back-link:hover, .edit-button:hover, .cancel-button:hover {
+            background: var(--hover);
+            color: var(--text);
+        }
+
+        .hero {
+            display: flex;
+            align-items: center;
+            gap: 23px;
+            padding: 30px;
+            border: 1px solid var(--border);
+            border-radius: 27px;
+            background:
+                radial-gradient(circle at 100% 0%, #172957 0, transparent 40%),
+                linear-gradient(130deg, #071630, #06122b);
+        }
+
+        .avatar {
+            display: grid;
+            flex-shrink: 0;
+            place-items: center;
+            width: 86px;
+            height: 86px;
+            border: 2px solid #e9bd58;
+            border-radius: 27px;
+            background: linear-gradient(145deg, #ffdf8b, #f5b938);
+            color: #111b30;
+            font-size: 2.3rem;
+            font-weight: 950;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: #292f3d;
+            color: var(--gold);
+            font-size: .75rem;
+            font-weight: 850;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 9px 0 4px;
+            font-size: clamp(1.8rem, 5vw, 2.7rem);
+            line-height: 1.15;
+            overflow-wrap: anywhere;
+        }
+
+        .hero p {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        .account-type {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 13px;
+            color: #c6d4eb;
+            font-size: .87rem;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--green);
+        }
+
+        .section { margin-top: 29px; }
+
+        .section-heading { margin-bottom: 14px; }
+
+        .section-heading h2 {
+            margin: 0;
+            font-size: 1.35rem;
+        }
+
+        .section-heading p {
+            margin: 4px 0 0;
+            color: var(--muted);
+            font-size: .9rem;
+        }
+
+        .panel {
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-radius: 23px;
+            background: var(--surface);
+        }
+
+        .profile-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 20px 23px;
+            border-bottom: 1px solid #192e4e;
+        }
+
+        .profile-row:last-child { border-bottom: 0; }
+
+        .field-info { min-width: 0; }
+
+        .field-label {
+            display: block;
+            margin-bottom: 4px;
+            color: var(--muted);
+            font-size: .83rem;
+            font-weight: 650;
+        }
+
+        .field-value {
+            display: block;
+            color: var(--text);
+            font-size: 1rem;
+            font-weight: 750;
+            overflow-wrap: anywhere;
+        }
+
+        .field-value.empty {
+            color: #7f92b2;
+            font-weight: 500;
+        }
+
+        .edit-button { flex-shrink: 0; }
+
+        .edit-area {
+            display: none;
+            padding: 20px 23px 23px;
+            border-bottom: 1px solid var(--border);
+            background: #091a37;
+        }
+
+        .edit-area.open { display: block; }
+
+        .edit-area label {
+            display: block;
+            margin-bottom: 7px;
+            color: #dce5f7;
+            font-size: .88rem;
+            font-weight: 750;
+        }
+
+        .edit-area input {
+            display: block;
+            width: 100%;
+            min-height: 47px;
+            padding: 11px 13px;
+            border: 1px solid #294366;
+            border-radius: 12px;
+            outline: none;
+            background: #04112a;
+            color: var(--text);
+        }
+
+        .edit-area input:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px #ffd1661c;
+        }
+
+        .edit-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 13px;
+        }
+
+        .save-button {
+            border: 0;
+            border-radius: 999px;
+            padding: 10px 18px;
+            background: var(--gold);
+            color: #111b30;
+            cursor: pointer;
+            font-weight: 900;
+        }
+
+        .save-button:hover { background: var(--gold-hover); }
+
+        .cancel-button { padding: 9px 16px; }
+
+        .password-card {
+            padding: 23px;
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            background: linear-gradient(135deg, #0a1b3d, #071630);
+        }
+
+        .password-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .password-top h3 {
+            margin: 0;
+            font-size: 1.05rem;
+        }
+
+        .password-top p {
+            margin: 4px 0 0;
+            color: var(--muted);
+            font-size: .87rem;
+        }
+
+        .password-fields {
+            display: grid;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .password-fields .edit-area {
+            padding: 0;
+            border: 0;
+            background: transparent;
+        }
+
+        .password-fields .edit-area.open { display: block; }
+
+        .messages { margin-top: 20px; }
+
+        .message {
+            margin-bottom: 9px;
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--surface);
+        }
+
+        .message.success { color: var(--green); }
+        .message.error { color: var(--red); }
+
+        .errors {
+            margin: 0 0 15px;
+            padding: 12px 15px;
+            border: 1px solid #8b4556;
+            border-radius: 12px;
+            color: var(--red);
+        }
+
+        .footer {
+            padding: 27px 8px 5px;
+            color: #7184a5;
+            text-align: center;
+            font-size: .83rem;
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 18px 12px; }
+            .hero { align-items: flex-start; flex-direction: column; padding: 23px; }
+            .profile-row { padding: 17px; gap: 12px; }
+            .edit-button { padding: 8px 12px; font-size: .85rem; }
+            .edit-area { padding: 17px; }
+            .password-card { padding: 18px; }
+            .topbar { align-items: flex-start; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { transition: none !important; }
+        }
+    </style>
+</head>
+
+<body>
+<main class="page">
+    <header class="topbar">
+        <a class="brand" href="{% url 'home' %}">
+            <span class="brand-mark">Q</span>
+            <span>QUIZ SOS</span>
+        </a>
+        <a class="back-link" href="{% url 'home' %}">← Início</a>
+    </header>
+
+    <section class="hero">
+        <div class="avatar" aria-hidden="true">
+            {{ user.username|slice:":1"|upper|default:"J" }}
+        </div>
+        <div>
+            <span class="eyebrow">Seu espaço</span>
+            <h1>
+                {% if user.get_full_name %}
+                    {{ user.get_full_name }}
+                {% else %}
+                    {{ user.username }}
+                {% endif %}
+            </h1>
+            <p>Gerencie suas informações e mantenha sua conta atualizada.</p>
+            <div class="account-type">
+                <span class="dot"></span>
+                {% if user.is_staff %}Equipe Quiz SOS{% else %}Conta de jogador{% endif %}
+            </div>
+        </div>
+    </section>
+
+    {% if messages %}
+        <div class="messages" aria-live="polite">
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <section class="section">
+        <div class="section-heading">
+            <h2>Informações do perfil</h2>
+            <p>Escolha uma informação e clique em Editar para modificá-la.</p>
+        </div>
+
+        <div class="panel">
+            <div class="profile-row">
+                <div class="field-info">
+                    <span class="field-label">Nick / nome de usuário</span>
+                    <span class="field-value">{{ user.username }}</span>
+                </div>
+                <button class="edit-button" type="button" data-toggle="nick">Editar</button>
+            </div>
+            <div class="edit-area" id="edit-nick">
+                <form method="post" action="{% url 'perfil' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="acao" value="atualizar_perfil">
+                    <input type="hidden" name="campo" value="username">
+                    <label for="username">Novo nick</label>
+                    <input id="username" name="username" value="{{ user.username }}"
+                           maxlength="150" autocomplete="username" required>
+                    <div class="edit-actions">
+                        <button class="cancel-button" type="button" data-cancel="nick">Cancelar</button>
+                        <button class="save-button" type="submit">Salvar nick</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="profile-row">
+                <div class="field-info">
+                    <span class="field-label">Nome</span>
+                    <span class="field-value {% if not user.first_name %}empty{% endif %}">
+                        {{ user.first_name|default:"Adicionar seu nome" }}
+                    </span>
+                </div>
+                <button class="edit-button" type="button" data-toggle="nome">Editar</button>
+            </div>
+            <div class="edit-area" id="edit-nome">
+                <form method="post" action="{% url 'perfil' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="acao" value="atualizar_perfil">
+                    <input type="hidden" name="campo" value="first_name">
+                    <label for="first_name">Nome</label>
+                    <input id="first_name" name="first_name" value="{{ user.first_name }}"
+                           maxlength="150" autocomplete="given-name">
+                    <div class="edit-actions">
+                        <button class="cancel-button" type="button" data-cancel="nome">Cancelar</button>
+                        <button class="save-button" type="submit">Salvar nome</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="profile-row">
+                <div class="field-info">
+                    <span class="field-label">Sobrenome</span>
+                    <span class="field-value {% if not user.last_name %}empty{% endif %}">
+                        {{ user.last_name|default:"Adicionar seu sobrenome" }}
+                    </span>
+                </div>
+                <button class="edit-button" type="button" data-toggle="sobrenome">Editar</button>
+            </div>
+            <div class="edit-area" id="edit-sobrenome">
+                <form method="post" action="{% url 'perfil' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="acao" value="atualizar_perfil">
+                    <input type="hidden" name="campo" value="last_name">
+                    <label for="last_name">Sobrenome</label>
+                    <input id="last_name" name="last_name" value="{{ user.last_name }}"
+                           maxlength="150" autocomplete="family-name">
+                    <div class="edit-actions">
+                        <button class="cancel-button" type="button" data-cancel="sobrenome">Cancelar</button>
+                        <button class="save-button" type="submit">Salvar sobrenome</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="profile-row">
+                <div class="field-info">
+                    <span class="field-label">E-mail</span>
+                    <span class="field-value {% if not user.email %}empty{% endif %}">
+                        {{ user.email|default:"Adicionar seu e-mail" }}
+                    </span>
+                </div>
+                <button class="edit-button" type="button" data-toggle="email">Editar</button>
+            </div>
+            <div class="edit-area" id="edit-email">
+                <form method="post" action="{% url 'perfil' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="acao" value="atualizar_perfil">
+                    <input type="hidden" name="campo" value="email">
+                    <label for="email">E-mail</label>
+                    <input id="email" type="email" name="email" value="{{ user.email }}"
+                           maxlength="254" autocomplete="email">
+                    <div class="edit-actions">
+                        <button class="cancel-button" type="button" data-cancel="email">Cancelar</button>
+                        <button class="save-button" type="submit">Salvar e-mail</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-heading">
+            <h2>Segurança</h2>
+            <p>Atualize sua senha quando precisar.</p>
+        </div>
+
+        <div class="password-card">
+            <div class="password-top">
+                <div>
+                    <h3>Alterar senha</h3>
+                    <p>Por segurança, você precisará informar sua senha atual.</p>
+                </div>
+                <button class="edit-button" type="button" data-toggle="senha">Alterar</button>
+            </div>
+
+            <div class="edit-area" id="edit-senha">
+                <form method="post" action="{% url 'perfil' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="acao" value="alterar_senha">
+                    <div class="password-fields">
+                        <div>
+                            <label for="current_password">Senha atual</label>
+                            <input id="current_password" type="password" name="current_password"
+                                   autocomplete="current-password" required>
+                        </div>
+                        <div>
+                            <label for="new_password">Nova senha</label>
+                            <input id="new_password" type="password" name="new_password"
+                                   autocomplete="new-password" required>
+                        </div>
+                        <div>
+                            <label for="confirm_password">Confirmar nova senha</label>
+                            <input id="confirm_password" type="password" name="confirm_password"
+                                   autocomplete="new-password" required>
+                        </div>
+                    </div>
+                    <div class="edit-actions">
+                        <button class="cancel-button" type="button" data-cancel="senha">Cancelar</button>
+                        <button class="save-button" type="submit">Atualizar senha</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-heading">
+            <h2>Sobre sua conta</h2>
+            <p>Informações de cadastro.</p>
+        </div>
+
+        <div class="panel">
+            <div class="profile-row">
+                <div class="field-info">
+                    <span class="field-label">Conta criada em</span>
+                    <span class="field-value">
+                        {% if user.date_joined %}{{ user.date_joined|date:"d/m/Y" }}{% else %}Não disponível{% endif %}
+                    </span>
+                </div>
+            </div>
+            <div class="profile-row">
+                <div class="field-info">
+                    <span class="field-label">Último acesso</span>
+                    <span class="field-value">
+                        {% if user.last_login %}{{ user.last_login|date:"d/m/Y H:i" }}{% else %}Primeiro acesso{% endif %}
+                    </span>
+                </div>
+            </div>
+            <div class="profile-row">
+                <div class="field-info">
+                    <span class="field-label">Tipo de conta</span>
+                    <span class="field-value">
+                        {% if user.is_staff %}Equipe Quiz SOS{% else %}Jogador{% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        Quiz SOS · Aprender também é subir de nível.
+    </footer>
+</main>
+
+<script>
+    document.querySelectorAll("[data-toggle]").forEach(function (button) {
+        button.addEventListener("click", function () {
+            const name = button.dataset.toggle;
+            const panel = document.getElementById("edit-" + name);
+            const isOpen = panel.classList.contains("open");
+
+            document.querySelectorAll(".edit-area.open").forEach(function (openPanel) {
+                openPanel.classList.remove("open");
+            });
+
+            if (!isOpen) {
+                panel.classList.add("open");
+                const input = panel.querySelector("input:not([type=hidden])");
+                if (input) input.focus();
+            }
+        });
+    });
+
+    document.querySelectorAll("[data-cancel]").forEach(function (button) {
+        button.addEventListener("click", function () {
+            const panel = document.getElementById("edit-" + button.dataset.cancel);
+            panel.classList.remove("open");
+        });
+    });
+</script>
+</body>
+</html>

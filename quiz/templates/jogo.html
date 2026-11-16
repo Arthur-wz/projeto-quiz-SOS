@@ -1,81 +1,91 @@
 {% load static %}
 
+
+
 <!DOCTYPE html>
+
 <html lang="pt-BR">
 
 <head>
+
     <meta charset="UTF-8">
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta
-        name="description"
-        content="Quiz SOS - Plataforma educacional gamificada"
-    >
+    <meta name="description" content="Quiz SOS - Plataforma educacional gamificada">
+
+
 
     <title>Quiz SOS | Jogo</title>
 
-    <link
-        rel="stylesheet"
-        href="{% static 'css/quiz.css' %}"
-    >
+
+
+    <link rel="stylesheet" href="{% static 'css/quiz.css' %}">
+
+
 
     {% if tema_css_inline %}
-        <style>
-            {{ tema_css_inline|safe }}
-        </style>
-    {% endif %}
 
     <style>
 
-        /* ==================================================
-           CABEÇALHO
-        ================================================== */
+        {{ tema_css_inline|safe }}
+
+    </style>
+
+    {% endif %}
+
+
+
+    <style>
+
+        /* CABEÇALHO */
 
         .game-header {
+
             position: relative;
 
             display: flex;
+
             align-items: center;
 
             min-height: 95px;
+
             margin-bottom: 0;
+
         }
 
 
-        /* ==================================================
-           BOTÃO VOLTAR
-        ================================================== */
 
         .btn-voltar {
+
             position: relative;
+
             z-index: 2;
 
             top: 12px;
 
             padding: 6px 11px;
 
-            font-size: 0.78rem;
+            font-size: .78rem;
+
             font-weight: 600;
 
             white-space: nowrap;
+
         }
 
 
-        /* ==================================================
-           GIF CENTRAL
-        ================================================== */
 
         .game-logo-gif {
+
             position: absolute;
 
             top: 50%;
+
             left: 50%;
 
             width: 160px;
+
             height: auto;
 
             display: block;
@@ -83,187 +93,397 @@
             transform: translate(-50%, -50%);
 
             pointer-events: none;
+
             user-select: none;
+
         }
 
 
-        /* ==================================================
-           PERGUNTA
-        ================================================== */
+
+        /* MENU HAMBÚRGUER */
+
+        .hamburger-menu {
+            position: relative;
+            z-index: 10001;
+            margin-left: auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            flex: 0 0 30px;
+            width: 30px;
+            height: 21px;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            cursor: pointer;
+            pointer-events: auto;
+            touch-action: manipulation;
+        }
+
+        .hamburger-menu span {
+            display: block;
+            width: 100%;
+            height: 3px;
+            background: #fff;
+            border-radius: 3px;
+            transition: transform .3s ease, opacity .3s ease;
+        }
+
+        .hamburger-menu.active span:nth-child(1) {
+            transform: translateY(9px) rotate(45deg);
+        }
+
+        .hamburger-menu.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger-menu.active span:nth-child(3) {
+            transform: translateY(-9px) rotate(-45deg);
+        }
+
+        .side-menu {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 280px;
+            max-width: 85vw;
+            height: 100vh;
+            height: 100dvh;
+            box-sizing: border-box;
+            padding: 110px 24px 24px;
+            background: linear-gradient(145deg, #071226, #040b18);
+            border-left: 1px solid rgba(255, 255, 255, .14);
+            box-shadow: -10px 0 30px rgba(0, 0, 0, .5);
+            z-index: 10000;
+            overflow-y: auto;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translateX(100%);
+            transition: transform .3s ease, visibility .3s ease;
+        }
+
+        .side-menu.open {
+            visibility: visible;
+            pointer-events: auto;
+            transform: translateX(0);
+        }
+
+        .side-menu ul {
+
+            list-style: none;
+
+            padding: 0;
+
+            margin: 0;
+
+            display: flex;
+
+            flex-direction: column;
+
+            gap: 12px;
+
+        }
+
+
+
+        .side-menu li a {
+
+            display: block;
+
+            padding: 12px 0;
+
+            color: #fff;
+
+            text-decoration: none;
+
+            font-size: 1.05rem;
+
+            font-weight: 700;
+
+            border-bottom: 1px solid rgba(255,255,255,.08);
+
+            transition: color .2s ease;
+
+        }
+
+
+
+        .side-menu li a:hover {
+
+            color: #ffbb24;
+
+        }
+
+
+
+        /* PERGUNTA */
 
         .question-text {
+
             overflow-wrap: break-word;
 
             line-height: 1.35;
+
         }
 
 
-        /* ==================================================
-           BOTÕES DESABILITADOS
-        ================================================== */
+
+        /* BOTÕES DESABILITADOS */
 
         .option-button:disabled,
+
         .help-button:disabled {
+
             cursor: not-allowed;
+
         }
 
 
-        /* ==================================================
-           TRANSIÇÕES
-        ================================================== */
+
+        /* TRANSIÇÕES DAS ALTERNATIVAS */
 
         .option-button {
+
             transition:
-                background 0.25s ease,
-                border-color 0.25s ease,
-                transform 0.2s ease,
-                box-shadow 0.25s ease,
-                opacity 0.25s ease;
+
+                background .25s ease,
+
+                border-color .25s ease,
+
+                transform .2s ease,
+
+                box-shadow .25s ease,
+
+                opacity .25s ease;
+
         }
 
 
-        /* ==================================================
-           RESPOSTA CORRETA
-        ================================================== */
+
+        /* RESPOSTA CORRETA */
 
         .option-button.correct-answer {
-            background:
-                linear-gradient(
-                    135deg,
-                    rgba(34, 197, 94, 0.95),
-                    rgba(21, 128, 61, 0.95)
-                ) !important;
+
+            background: linear-gradient(
+
+                135deg,
+
+                rgba(34,197,94,.95),
+
+                rgba(21,128,61,.95)
+
+            ) !important;
 
             border-color: #00b140 !important;
 
-            color: #ffffff !important;
+            color: #fff !important;
 
             box-shadow:
-                0 0 0 2px rgba(74, 222, 128, 0.15),
-                0 0 28px rgba(34, 197, 94, 0.45);
+
+                0 0 0 2px rgba(74,222,128,.15),
+
+                0 0 28px rgba(34,197,94,.45);
 
             opacity: 1 !important;
 
             transform: scale(1.02);
+
         }
+
+
 
         .option-button.correct-answer .option-letter {
-            background: #ffffff !important;
+
+            background: #fff !important;
 
             color: #00b140 !important;
+
         }
 
 
-        /* ==================================================
-           RESPOSTA ERRADA
-        ================================================== */
+
+        /* RESPOSTA ERRADA */
 
         .option-button.wrong-answer {
-            background:
-                linear-gradient(
-                    135deg,
-                    rgba(239, 68, 68, 0.95),
-                    rgba(153, 27, 27, 0.95)
-                ) !important;
+
+            background: linear-gradient(
+
+                135deg,
+
+                rgba(239,68,68,.95),
+
+                rgba(153,27,27,.95)
+
+            ) !important;
 
             border-color: #f87171 !important;
 
-            color: #ffffff !important;
+            color: #fff !important;
 
             box-shadow:
-                0 0 0 2px rgba(248, 113, 113, 0.15),
-                0 0 28px rgba(239, 68, 68, 0.35);
+
+                0 0 0 2px rgba(248,113,113,.15),
+
+                0 0 28px rgba(239,68,68,.35);
 
             opacity: 1 !important;
+
         }
+
+
 
         .option-button.wrong-answer .option-letter {
-            background: #ffffff !important;
+
+            background: #fff !important;
 
             color: #950606 !important;
+
         }
 
 
-        /* ==================================================
-           ALTERNATIVAS NÃO ESCOLHIDAS
-        ================================================== */
 
         .option-button.answer-disabled {
-            opacity: 0.4;
+
+            opacity: .4;
+
         }
 
 
-        /* ==================================================
-           FEEDBACK DA RESPOSTA
-        ================================================== */
+
+        /* FEEDBACK */
 
         .answer-feedback {
+
             display: none;
+
             margin-top: 18px;
+
             padding: 14px 16px;
+
             border-radius: 14px;
+
             text-align: center;
-            animation: feedbackEnter 0.25s ease;
+
+            animation: feedbackEnter .25s ease;
+
         }
+
+
 
         .answer-feedback.show {
+
             display: block;
+
         }
+
+
 
         .answer-feedback.correct {
-            background: rgba(34, 197, 94, 0.12);
-            border: 1px solid rgba(74, 222, 128, 0.45);
+
+            background: rgba(34,197,94,.12);
+
+            border: 1px solid rgba(74,222,128,.45);
+
         }
+
+
 
         .answer-feedback.wrong {
-            background: rgba(239, 68, 68, 0.12);
-            border: 1px solid rgba(248, 113, 113, 0.45);
+
+            background: rgba(239,68,68,.12);
+
+            border: 1px solid rgba(248,113,113,.45);
+
         }
+
+
 
         .feedback-description {
+
             margin: 0;
-            color: rgba(255, 255, 255, 0.92);
-            font-size: 0.98rem;
+
+            color: rgba(255,255,255,.92);
+
+            font-size: .98rem;
+
             font-weight: 700;
+
             line-height: 1.45;
+
         }
+
+
 
         .next-question-timer {
+
             margin: 8px 0 0;
-            color: rgba(255, 255, 255, 0.68);
-            font-size: 0.84rem;
+
+            color: rgba(255,255,255,.68);
+
+            font-size: .84rem;
+
         }
+
+
 
         .next-question-timer strong {
-            color: #ffffff;
+
+            color: #fff;
+
         }
+
+
 
         .timer-progress {
+
             position: relative;
+
             width: 100%;
+
             max-width: 360px;
+
             height: 4px;
+
             margin: 10px auto 0;
+
             overflow: hidden;
+
             border-radius: 999px;
-            background: rgba(255, 255, 255, 0.14);
+
+            background: rgba(255,255,255,.14);
+
         }
+
+
 
         .timer-progress span {
+
             display: block;
+
             width: 100%;
+
             height: 100%;
-            background: #ffffff;
+
+            background: #fff;
+
             transform-origin: left center;
-            animation: countdownBar 3s linear forwards;
+
         }
 
 
-        /* ==================================================
-           MODAL DE CONFIRMAÇÃO DAS AJUDAS
-        ================================================== */
+
+        .answer-feedback.show .timer-progress span {
+
+            animation: countdownBar 3s linear forwards;
+
+        }
+
+
+
+        /* MODAL DAS AJUDAS */
 
         .help-confirm-overlay {
+
             position: fixed;
 
             inset: 0;
@@ -271,111 +491,145 @@
             z-index: 9999;
 
             display: none;
+
             align-items: center;
+
             justify-content: center;
 
             padding: 20px;
 
-            background: rgba(0, 0, 0, 0.62);
+            background: rgba(0,0,0,.62);
 
             backdrop-filter: blur(6px);
+
         }
+
+
 
         .help-confirm-overlay.show {
+
             display: flex;
 
-            animation: overlayFade 0.2s ease;
+            animation: overlayFade .2s ease;
+
         }
+
 
 
         .help-confirm-box {
+
             width: 100%;
+
             max-width: 390px;
 
             padding: 26px;
 
-            border: 1px solid rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255,255,255,.14);
+
             border-radius: 20px;
 
-            background:
-                linear-gradient(
-                    145deg,
-                    rgba(7, 18, 38, 0.98),
-                    rgba(4, 11, 24, 0.98)
-                );
+            background: linear-gradient(145deg, #071226, #040b18);
 
             box-shadow:
-                0 25px 70px rgba(0, 0, 0, 0.55),
-                0 0 35px rgba(255, 187, 36, 0.08);
+
+                0 25px 70px rgba(0,0,0,.55),
+
+                0 0 35px rgba(255,187,36,.08);
 
             text-align: center;
 
-            animation: modalEnter 0.25s ease;
+            animation: modalEnter .25s ease;
+
         }
 
 
+
         .help-confirm-icon {
+
             display: flex;
+
             align-items: center;
+
             justify-content: center;
 
             width: 54px;
+
             height: 54px;
 
             margin: 0 auto 15px;
 
             border-radius: 50%;
 
-            background: rgba(255, 187, 36, 0.12);
+            background: rgba(255,187,36,.12);
 
             color: #ffbb24;
 
             font-size: 1.7rem;
+
             font-weight: 900;
+
         }
+
 
 
         .help-confirm-title {
+
             margin: 0 0 10px;
 
-            color: #ffffff;
+            color: #fff;
 
             font-size: 1.25rem;
+
             font-weight: 800;
+
         }
+
 
 
         .help-confirm-text {
+
             margin: 0;
 
-            color: rgba(255, 255, 255, 0.72);
+            color: rgba(255,255,255,.72);
 
-            font-size: 0.94rem;
+            font-size: .94rem;
+
             line-height: 1.5;
+
         }
 
 
+
         .help-confirm-warning {
+
             display: block;
 
             margin-top: 10px;
 
             color: #ffbb24;
 
-            font-size: 0.82rem;
+            font-size: .82rem;
+
             font-weight: 700;
+
         }
+
 
 
         .help-confirm-actions {
+
             display: flex;
+
             gap: 10px;
 
             margin-top: 22px;
+
         }
 
 
+
         .help-confirm-actions button {
+
             flex: 1;
 
             min-height: 44px;
@@ -384,150 +638,186 @@
 
             border-radius: 12px;
 
-            font-size: 0.9rem;
+            font-size: .9rem;
+
             font-weight: 700;
 
             cursor: pointer;
 
-            transition:
-                transform 0.2s ease,
-                opacity 0.2s ease,
-                background 0.2s ease;
+            transition: transform .2s ease, opacity .2s ease;
+
         }
+
 
 
         .help-confirm-actions button:hover {
+
             transform: translateY(-1px);
+
         }
 
-
-        .help-confirm-actions button:active {
-            transform: translateY(0);
-        }
 
 
         .help-confirm-cancel {
-            border: 1px solid rgba(255, 255, 255, 0.16);
 
-            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255,255,255,.16);
 
-            color: #ffffff;
+            background: rgba(255,255,255,.08);
+
+            color: #fff;
+
         }
 
-
-        .help-confirm-cancel:hover {
-            background: rgba(255, 255, 255, 0.13);
-        }
 
 
         .help-confirm-accept {
+
             border: none;
 
             background: #ffbb24;
 
             color: #07101f;
+
         }
 
 
-        .help-confirm-accept:hover {
-            background: #ffd15c;
-        }
 
-
-        /* ==================================================
-           ANIMAÇÕES
-        ================================================== */
+        /* ANIMAÇÕES */
 
         @keyframes countdownBar {
 
-            from {
-                transform: scaleX(1);
-            }
+            from { transform: scaleX(1); }
 
-            to {
-                transform: scaleX(0);
-            }
+            to { transform: scaleX(0); }
 
         }
+
 
 
         @keyframes feedbackEnter {
 
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
+            from { opacity: 0; transform: translateY(10px); }
 
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            to { opacity: 1; transform: translateY(0); }
 
         }
+
 
 
         @keyframes overlayFade {
 
-            from {
-                opacity: 0;
-            }
+            from { opacity: 0; }
 
-            to {
-                opacity: 1;
-            }
+            to { opacity: 1; }
 
         }
+
 
 
         @keyframes modalEnter {
 
             from {
+
                 opacity: 0;
-                transform: scale(0.94) translateY(8px);
+
+                transform: scale(.94) translateY(8px);
+
             }
 
             to {
+
                 opacity: 1;
+
                 transform: scale(1) translateY(0);
+
             }
 
         }
 
 
-        /* ==================================================
-           CELULAR
-        ================================================== */
+
+        /* CELULAR */
 
         @media (max-width: 600px) {
 
             .game-header {
+
                 min-height: 90px;
+
             }
 
+
+
             .btn-voltar {
+
                 top: 12px;
 
                 padding: 5px 9px;
 
-                font-size: 0.72rem;
+                font-size: .72rem;
+
             }
+
+
 
             .game-logo-gif {
+
                 width: 135px;
+
             }
+
+
 
             .feedback-description {
-                font-size: 0.92rem;
+
+                font-size: .92rem;
+
             }
 
+
+
             .help-confirm-box {
+
                 max-width: 340px;
 
                 padding: 22px 18px;
+
             }
 
+
+
             .help-confirm-actions {
+
                 flex-direction: column-reverse;
+
+            }
+
+        }
+
+
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .hamburger-menu span,
+
+            .side-menu,
+
+            .option-button {
+
+                transition: none;
+
+            }
+
+
+
+            .answer-feedback,
+
+            .help-confirm-overlay,
+
+            .help-confirm-box {
+
+                animation: none;
+
             }
 
         }
@@ -537,226 +827,269 @@
 </head>
 
 
+
 <body>
 
     <main
+
         class="game-page"
+
+        id="gamePage"
+
         data-correct-answer="{{ pergunta.resposta_correta }}"
+
     >
 
-
-        <!-- ==================================================
-             CABEÇALHO
-        ================================================== -->
+        <!-- CABEÇALHO -->
 
         <header class="game-header">
 
             <a
+
                 href="{% url 'home' %}"
+
                 class="btn btn-secondary btn-voltar"
+
                 aria-label="Voltar para a página inicial"
+
             >
+
                 ← Voltar para o início
+
             </a>
 
 
+
             <img
+
                 src="{% static 'css/login-top.gif' %}"
+
                 class="game-logo-gif"
+
                 alt="Quiz SOS"
+
             >
+
+
+
+            <button
+
+                class="hamburger-menu"
+
+                id="hamburgerBtn"
+
+                type="button"
+
+                aria-label="Abrir menu"
+
+                aria-expanded="false"
+
+                aria-controls="sideMenu"
+
+            >
+
+                <span></span>
+
+                <span></span>
+
+                <span></span>
+
+            </button>
+
+
+
+            <nav
+
+                class="side-menu"
+
+                id="sideMenu"
+
+                aria-hidden="true"
+
+                inert
+
+            >
+
+                <ul>
+
+                    <li><a href="{% url 'home' %}">Início</a></li>
+
+                    <li><a href="#">Perfil</a></li>
+
+                    <li><a href="#">Ranking</a></li>
+
+                    <li><a href="#">Sair</a></li>
+
+                </ul>
+
+            </nav>
 
         </header>
 
 
-        {# Consome mensagens do Django sem exibi-las na tela. #}
+
         {% for message in messages %}{% endfor %}
 
 
-        <!-- ==================================================
-             INFORMAÇÕES DA PARTIDA
-        ================================================== -->
 
-        <section
-            class="game-topbar"
-            aria-label="Informações da partida"
-        >
+        <!-- INFORMAÇÕES DA PARTIDA -->
+
+        <section class="game-topbar" aria-label="Informações da partida">
 
             <article class="status-card">
 
-                <span class="status-label">
-                    Pergunta
-                </span>
+                <span class="status-label">Pergunta</span>
 
                 <span class="status-value">
+
                     {{ numero_pergunta }}/{{ total_perguntas }}
+
                 </span>
 
             </article>
 
 
+
             <article class="status-card">
 
-                <span class="status-label">
-                    Pontuação
-                </span>
+                <span class="status-label">Pontuação</span>
 
-                <span class="status-value">
-                    {{ pontuacao }}
-                </span>
+                <span class="status-value">{{ pontuacao }}</span>
 
             </article>
 
 
+
             <article class="status-card">
 
-                <span class="status-label">
-                    Valor da rodada
-                </span>
+                <span class="status-label">Valor da rodada</span>
 
-                <span class="status-value">
-                    {{ valor_pergunta }}
-                </span>
+                <span class="status-value">{{ valor_pergunta }}</span>
 
             </article>
 
 
+
             <article class="status-card">
 
-                <span class="status-label">
-                    Restantes
-                </span>
+                <span class="status-label">Restantes</span>
 
-                <span class="status-value">
-                    {{ restantes }}
-                </span>
+                <span class="status-value">{{ restantes }}</span>
 
             </article>
 
         </section>
 
 
-        <!-- ==================================================
-             CARD PRINCIPAL
-        ================================================== -->
+
+        <!-- CARD PRINCIPAL -->
 
         <article class="game-card">
 
-
-            <!-- ==================================================
-                 PROGRESSO
-            ================================================== -->
-
             <div class="progress-row">
 
-                <span class="eyebrow">
-                    Modo Solo
-                </span>
+                <span class="eyebrow">Modo Solo</span>
+
 
 
                 {% if ajuda_ativa %}
 
-                    <span class="chip chip-gold">
-                        Ajuda ativa: esta pergunta vale 5 pontos
-                    </span>
+                <span class="chip chip-gold">
+
+                    Ajuda ativa: esta pergunta vale 5 pontos
+
+                </span>
 
                 {% endif %}
 
             </div>
 
 
+
             <div
+
                 class="progress-bar"
+
                 role="progressbar"
+
                 aria-label="Progresso do quiz"
+
                 aria-valuemin="0"
+
                 aria-valuemax="100"
+
                 aria-valuenow="{{ progresso }}"
+
             >
 
-                <span
-                    style="width: {{ progresso }}%;"
-                ></span>
+                <span style="width: {{ progresso }}%;"></span>
 
             </div>
 
 
-            <!-- ==================================================
-                 INFORMAÇÕES DA PERGUNTA
-            ================================================== -->
 
             <div class="question-meta">
 
-                <span class="chip chip-blue">
-                    {{ pergunta.materia }}
-                </span>
+                <span class="chip chip-blue">{{ pergunta.materia }}</span>
 
-                <span class="chip chip-blue">
-                    {{ pergunta.serie }}
-                </span>
+                <span class="chip chip-blue">{{ pergunta.serie }}</span>
 
                 <span class="chip chip-gold">
+
                     Rodada valendo {{ valor_pergunta }} pontos
+
                 </span>
 
             </div>
 
 
-            <!-- ==================================================
-                 PERGUNTA
-            ================================================== -->
 
-            <h1 class="question-text">
-                {{ pergunta.pergunta }}
-            </h1>
+            <h1 class="question-text">{{ pergunta.pergunta }}</h1>
 
 
-            <!-- ==================================================
-                 AJUDAS
-            ================================================== -->
 
-            <section
-                class="helper-row"
-                aria-label="Ajudas disponíveis"
-            >
+            <!-- AJUDAS -->
 
-
-                <!-- PULAR -->
+            <section class="helper-row" aria-label="Ajudas disponíveis">
 
                 <form
+
                     method="post"
+
                     action="{% url 'jogo' %}"
+
                     class="help-form"
-                    data-help-type="skip"
+
                     data-help-title="Pular esta pergunta?"
+
                     data-help-message="A pergunta atual será trocada por outra."
+
                     data-help-warning="Esta rodada passará a valer 5 pontos."
+
                 >
 
                     {% csrf_token %}
 
-                    <input
-                        type="hidden"
-                        name="action"
-                        value="skip"
-                    >
+                    <input type="hidden" name="action" value="skip">
+
+
 
                     <button
+
                         type="submit"
+
                         class="help-button"
 
-                        {% if not pulo_disponivel %}
-                            disabled
-                            aria-disabled="true"
-                        {% endif %}
+                        {% if not pulo_disponivel %}disabled aria-disabled="true"{% endif %}
+
                     >
 
-                        <strong>
-                            Pular
-                        </strong>
+                        <strong>Pular</strong>
 
                         <span>
+
                             Troca a pergunta e reduz esta rodada para 5 pontos.
+
                         </span>
 
                     </button>
@@ -764,146 +1097,151 @@
                 </form>
 
 
-                <!-- ELIMINAR DUAS -->
 
                 <form
+
                     method="post"
+
                     action="{% url 'jogo' %}"
+
                     class="help-form"
-                    data-help-type="eliminate"
+
                     data-help-title="Eliminar duas alternativas?"
+
                     data-help-message="Duas alternativas incorretas serão removidas desta pergunta."
+
                     data-help-warning="Esta rodada passará a valer 5 pontos."
+
                 >
 
                     {% csrf_token %}
 
-                    <input
-                        type="hidden"
-                        name="action"
-                        value="eliminate"
-                    >
+                    <input type="hidden" name="action" value="eliminate">
+
+
 
                     <button
+
                         type="submit"
+
                         class="help-button"
 
-                        {% if not eliminar_disponivel %}
-                            disabled
-                            aria-disabled="true"
-                        {% endif %}
+                        {% if not eliminar_disponivel %}disabled aria-disabled="true"{% endif %}
+
                     >
 
-                        <strong>
-                            Eliminar 2
-                        </strong>
+                        <strong>Eliminar 2</strong>
 
                         <span>
+
                             Remove duas alternativas erradas e reduz esta rodada para 5 pontos.
+
                         </span>
 
                     </button>
 
                 </form>
-
 
             </section>
 
 
-            <!-- ==================================================
-                 ALTERNATIVAS
-            ================================================== -->
 
-            <section
-                class="options-grid"
-                aria-label="Alternativas da pergunta"
-            >
+            <!-- ALTERNATIVAS -->
+
+            <section class="options-grid" aria-label="Alternativas da pergunta">
 
                 {% for opcao in opcoes %}
 
-                    <form
-                        method="post"
-                        class="option-form"
+                <form
+
+                    method="post"
+
+                    action="{% url 'jogo' %}"
+
+                    class="option-form"
+
+                    data-answer="{{ opcao.label }}"
+
+                >
+
+                    {% csrf_token %}
+
+                    <input type="hidden" name="action" value="answer">
+
+                    <input type="hidden" name="answer" value="{{ opcao.label }}">
+
+
+
+                    <button
+
+                        type="submit"
+
+                        class="option-button"
+
                         data-answer="{{ opcao.label }}"
+
+                        data-answer-text="{{ opcao.texto }}"
+
+                        aria-label="Alternativa {{ opcao.label }}: {{ opcao.texto }}"
+
                     >
 
-                        {% csrf_token %}
+                        <span class="option-letter" aria-hidden="true">
 
-                        <input
-                            type="hidden"
-                            name="action"
-                            value="answer"
-                        >
+                            {{ opcao.label }}
 
-                        <input
-                            type="hidden"
-                            name="answer"
-                            value="{{ opcao.label }}"
-                        >
+                        </span>
 
+                        <span class="option-text">{{ opcao.texto }}</span>
 
-                        <button
-                            type="submit"
-                            class="option-button"
+                    </button>
 
-                            data-answer="{{ opcao.label }}"
-                            data-answer-text="{{ opcao.texto }}"
-
-                            aria-label="Alternativa {{ opcao.label }}: {{ opcao.texto }}"
-                        >
-
-                            <span
-                                class="option-letter"
-                                aria-hidden="true"
-                            >
-                                {{ opcao.label }}
-                            </span>
-
-                            <span class="option-text">
-                                {{ opcao.texto }}
-                            </span>
-
-                        </button>
-
-                    </form>
-
+                </form>
 
                 {% empty %}
 
-                    <p>
-                        Nenhuma alternativa disponível.
-                    </p>
+                <p>Nenhuma alternativa disponível.</p>
 
                 {% endfor %}
 
             </section>
-            <!-- ==================================================
-                 FEEDBACK DA RESPOSTA
-            ================================================== -->
+
+
+
+            <!-- FEEDBACK -->
 
             <section
+
                 id="answerFeedback"
+
                 class="answer-feedback"
+
                 aria-live="polite"
+
                 aria-atomic="true"
+
             >
-                <p
-                    id="feedbackDescription"
-                    class="feedback-description"
-                ></p>
+
+                <p id="feedbackDescription" class="feedback-description"></p>
+
+
 
                 <p class="next-question-timer">
-                    Próxima pergunta em
-                    <strong id="countdown">3</strong>
+
+                    Próxima pergunta em <strong id="countdown">3</strong>
+
                     segundos...
+
                 </p>
 
-                <div
-                    class="timer-progress"
-                    aria-hidden="true"
-                >
+
+
+                <div class="timer-progress" aria-hidden="true">
+
                     <span></span>
+
                 </div>
+
             </section>
 
         </article>
@@ -911,68 +1249,83 @@
     </main>
 
 
-    <!-- ==================================================
-         MODAL DE CONFIRMAÇÃO DAS AJUDAS
-    ================================================== -->
+
+    <!-- MODAL DE CONFIRMAÇÃO -->
 
     <div
+
         id="helpConfirmOverlay"
+
         class="help-confirm-overlay"
+
         role="dialog"
+
         aria-modal="true"
+
         aria-labelledby="helpConfirmTitle"
+
         aria-describedby="helpConfirmText"
+
+        aria-hidden="true"
+
     >
 
         <div class="help-confirm-box">
 
-            <div
-                class="help-confirm-icon"
-                aria-hidden="true"
-            >
-                ?
-            </div>
+            <div class="help-confirm-icon" aria-hidden="true">?</div>
 
 
-            <h2
-                id="helpConfirmTitle"
-                class="help-confirm-title"
-            >
+
+            <h2 id="helpConfirmTitle" class="help-confirm-title">
+
                 Usar ajuda?
+
             </h2>
 
 
-            <p
-                id="helpConfirmText"
-                class="help-confirm-text"
-            >
+
+            <p id="helpConfirmText" class="help-confirm-text">
+
                 Tem certeza de que deseja utilizar esta ajuda?
+
             </p>
 
 
-            <span
-                id="helpConfirmWarning"
-                class="help-confirm-warning"
-            ></span>
+
+            <span id="helpConfirmWarning" class="help-confirm-warning"></span>
+
 
 
             <div class="help-confirm-actions">
 
                 <button
+
                     type="button"
+
                     id="helpCancelButton"
+
                     class="help-confirm-cancel"
+
                 >
+
                     Cancelar
+
                 </button>
 
 
+
                 <button
+
                     type="button"
+
                     id="helpConfirmButton"
+
                     class="help-confirm-accept"
+
                 >
+
                     Confirmar ajuda
+
                 </button>
 
             </div>
@@ -982,536 +1335,465 @@
     </div>
 
 
-    <!-- ==================================================
-         JAVASCRIPT
-    ================================================== -->
 
     <script>
 
-        document.addEventListener(
-            "DOMContentLoaded",
-            function () {
+        document.addEventListener("DOMContentLoaded", function () {
 
+            /* ELEMENTOS DO JOGO */
 
-                /* ==================================================
-                   ELEMENTOS DO JOGO
-                ================================================== */
+            const gamePage = document.getElementById("gamePage");
 
-                const gamePage =
-                    document.querySelector(".game-page");
+            const hamburgerBtn = document.getElementById("hamburgerBtn");
 
+            const sideMenu = document.getElementById("sideMenu");
 
-                const optionForms =
-                    document.querySelectorAll(".option-form");
 
 
-                const optionButtons =
-                    document.querySelectorAll(".option-button");
+            const helpForms = document.querySelectorAll(".help-form");
 
+            const helpButtons = document.querySelectorAll(".help-button");
 
-                const helpButtons =
-                    document.querySelectorAll(".help-button");
+            const optionForms = document.querySelectorAll(".option-form");
 
+            const optionButtons = document.querySelectorAll(".option-button");
 
-                const feedback =
-                    document.getElementById("answerFeedback");
 
 
-                const feedbackDescription =
-                    document.getElementById("feedbackDescription");
+            const feedback = document.getElementById("answerFeedback");
 
+            const feedbackDescription = document.getElementById("feedbackDescription");
 
-                const countdownElement =
-                    document.getElementById("countdown");
+            const countdownElement = document.getElementById("countdown");
 
 
-                /* ==================================================
-                   ELEMENTOS DO MODAL
-                ================================================== */
 
-                const helpForms =
-                    document.querySelectorAll(".help-form");
+            const helpOverlay = document.getElementById("helpConfirmOverlay");
 
+            const helpConfirmTitle = document.getElementById("helpConfirmTitle");
 
-                const helpOverlay =
-                    document.getElementById("helpConfirmOverlay");
+            const helpConfirmText = document.getElementById("helpConfirmText");
 
+            const helpConfirmWarning = document.getElementById("helpConfirmWarning");
 
-                const helpConfirmTitle =
-                    document.getElementById("helpConfirmTitle");
+            const helpConfirmButton = document.getElementById("helpConfirmButton");
 
+            const helpCancelButton = document.getElementById("helpCancelButton");
 
-                const helpConfirmText =
-                    document.getElementById("helpConfirmText");
 
 
-                const helpConfirmWarning =
-                    document.getElementById("helpConfirmWarning");
+            let answerSubmitted = false;
 
+            let pendingHelpForm = null;
 
-                const helpConfirmButton =
-                    document.getElementById("helpConfirmButton");
+            let helpBeingSubmitted = false;
 
 
-                const helpCancelButton =
-                    document.getElementById("helpCancelButton");
 
+            const correctAnswer = (
 
-                /* ==================================================
-                   VARIÁVEIS
-                ================================================== */
+                gamePage.dataset.correctAnswer || ""
 
-                let answerSubmitted = false;
+            ).trim().toUpperCase();
 
-                let pendingHelpForm = null;
 
-                let helpBeingSubmitted = false;
 
+            /* MENU HAMBÚRGUER */
+        if (hamburgerBtn && sideMenu) {
+            function toggleMenu(forceClose = false) {
+                const isOpen = forceClose
+                    ? false
+                    : !sideMenu.classList.contains("open");
 
-                /* ==================================================
-                   RESPOSTA CORRETA
-                ================================================== */
+                sideMenu.classList.toggle("open", isOpen);
+                hamburgerBtn.classList.toggle("active", isOpen);
+                hamburgerBtn.setAttribute("aria-expanded", String(isOpen));
+                hamburgerBtn.setAttribute(
+                    "aria-label",
+                    isOpen ? "Fechar menu" : "Abrir menu"
+                );
+                sideMenu.setAttribute("aria-hidden", String(!isOpen));
+                sideMenu.inert = !isOpen;
+            }
 
-                const correctAnswer =
-                    (
-                        gamePage.dataset.correctAnswer || ""
-                    )
-                        .trim()
-                        .toUpperCase();
+            hamburgerBtn.addEventListener("click", function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                toggleMenu();
+            });
 
+            sideMenu.addEventListener("click", function (event) {
+                if (event.target.closest("a")) {
+                    toggleMenu(true);
+                }
+            });
 
-                /* ==================================================
-                   ABRIR MODAL DAS AJUDAS
-                ================================================== */
+            document.addEventListener("click", function (event) {
+                if (
+                    sideMenu.classList.contains("open") &&
+                    !sideMenu.contains(event.target) &&
+                    !hamburgerBtn.contains(event.target)
+                ) {
+                    toggleMenu(true);
+                }
+            });
 
-                helpForms.forEach(
-                    function (form) {
+            document.addEventListener("keydown", function (event) {
+                if (
+                    event.key === "Escape" &&
+                    sideMenu.classList.contains("open")
+                ) {
+                    toggleMenu(true);
+                    hamburgerBtn.focus();
+                }
+            });
+        }
 
+        /* MODAL DAS AJUDAS */
 
-                        form.addEventListener(
-                            "submit",
-                            function (event) {
+            function closeHelpModal() {
 
+                helpOverlay.classList.remove("show");
 
-                                event.preventDefault();
+                helpOverlay.setAttribute("aria-hidden", "true");
 
+                document.body.style.overflow = "";
 
-                                if (
-                                    answerSubmitted ||
-                                    helpBeingSubmitted
-                                ) {
-                                    return;
-                                }
+                pendingHelpForm = null;
 
+            }
 
-                                pendingHelpForm = form;
 
-                                helpConfirmButton.disabled = false;
-                                helpCancelButton.disabled = false;
-                                helpConfirmButton.textContent = "Confirmar ajuda";
 
+            helpForms.forEach(function (form) {
 
-                                helpConfirmTitle.textContent =
-                                    form.dataset.helpTitle ||
-                                    "Usar ajuda?";
+                form.addEventListener("submit", function (event) {
 
+                    event.preventDefault();
 
-                                helpConfirmText.textContent =
-                                    form.dataset.helpMessage ||
-                                    "Tem certeza de que deseja usar esta ajuda?";
 
 
-                                helpConfirmWarning.textContent =
-                                    form.dataset.helpWarning || "";
+                    if (answerSubmitted || helpBeingSubmitted) {
 
-
-                                helpOverlay.classList.add(
-                                    "show"
-                                );
-
-
-                                document.body.style.overflow =
-                                    "hidden";
-
-
-                                setTimeout(
-                                    function () {
-
-                                        helpConfirmButton.focus();
-
-                                    },
-                                    50
-                                );
-
-
-                            }
-                        );
-
+                        return;
 
                     }
-                );
 
 
-                /* ==================================================
-                   CANCELAR AJUDA
-                ================================================== */
 
-                function closeHelpModal() {
-
-                    helpOverlay.classList.remove(
-                        "show"
-                    );
+                    pendingHelpForm = form;
 
 
-                    document.body.style.overflow =
-                        "";
+
+                    helpConfirmButton.disabled = false;
+
+                    helpCancelButton.disabled = false;
+
+                    helpConfirmButton.textContent = "Confirmar ajuda";
 
 
-                    pendingHelpForm = null;
+
+                    helpConfirmTitle.textContent =
+
+                        form.dataset.helpTitle || "Usar ajuda?";
+
+
+
+                    helpConfirmText.textContent =
+
+                        form.dataset.helpMessage ||
+
+                        "Tem certeza de que deseja usar esta ajuda?";
+
+
+
+                    helpConfirmWarning.textContent =
+
+                        form.dataset.helpWarning || "";
+
+
+
+                    helpOverlay.classList.add("show");
+
+                    helpOverlay.setAttribute("aria-hidden", "false");
+
+                    document.body.style.overflow = "hidden";
+
+                    helpConfirmButton.focus();
+
+                });
+
+            });
+
+
+
+            helpCancelButton.addEventListener("click", function () {
+
+                if (!helpBeingSubmitted) {
+
+                    closeHelpModal();
+
+                }
+
+            });
+
+
+
+            helpConfirmButton.addEventListener("click", function () {
+
+                if (!pendingHelpForm || helpBeingSubmitted) {
+
+                    return;
 
                 }
 
 
-                helpCancelButton.addEventListener(
-                    "click",
-                    function () {
 
-                        closeHelpModal();
+                helpBeingSubmitted = true;
+
+                helpConfirmButton.disabled = true;
+
+                helpCancelButton.disabled = true;
+
+                helpConfirmButton.textContent = "Aplicando...";
+
+
+
+                const formToSubmit = pendingHelpForm;
+
+
+
+                closeHelpModal();
+
+                helpBeingSubmitted = true;
+
+                formToSubmit.submit();
+
+            });
+
+
+
+            helpOverlay.addEventListener("click", function (event) {
+
+                if (
+
+                    event.target === helpOverlay &&
+
+                    !helpBeingSubmitted
+
+                ) {
+
+                    closeHelpModal();
+
+                }
+
+            });
+
+
+
+            document.addEventListener("keydown", function (event) {
+
+                if (
+
+                    event.key === "Escape" &&
+
+                    helpOverlay.classList.contains("show") &&
+
+                    !helpBeingSubmitted
+
+                ) {
+
+                    closeHelpModal();
+
+                }
+
+            });
+
+
+
+            /* RESPOSTAS */
+
+            optionForms.forEach(function (form) {
+
+                form.addEventListener("submit", function (event) {
+
+                    if (answerSubmitted) {
+
+                        event.preventDefault();
+
+                        return;
 
                     }
-                );
 
 
-                /* ==================================================
-                   CONFIRMAR AJUDA
-                ================================================== */
 
-                helpConfirmButton.addEventListener(
-                    "click",
-                    function () {
+                    event.preventDefault();
+
+                    answerSubmitted = true;
+
+                    form.setAttribute("aria-busy", "true");
 
 
-                        if (
-                            !pendingHelpForm ||
-                            helpBeingSubmitted
-                        ) {
-                            return;
+
+                    const selectedAnswer = (
+
+                        form.dataset.answer || ""
+
+                    ).trim().toUpperCase();
+
+
+
+                    const isCorrect = selectedAnswer === correctAnswer;
+
+
+
+                    /* Bloqueia alternativas e ajudas */
+
+                    optionButtons.forEach(function (button) {
+
+                        button.disabled = true;
+
+                        button.classList.add("answer-disabled");
+
+
+
+                        const answer = (
+
+                            button.dataset.answer || ""
+
+                        ).trim().toUpperCase();
+
+
+
+                        if (answer === correctAnswer) {
+
+                            button.classList.remove("answer-disabled");
+
+                            button.classList.add("correct-answer");
+
                         }
 
 
-                        helpBeingSubmitted = true;
 
+                        if (answer === selectedAnswer && !isCorrect) {
 
-                        helpConfirmButton.disabled = true;
+                            button.classList.remove("answer-disabled");
 
-                        helpCancelButton.disabled = true;
-
-
-                        helpConfirmButton.textContent =
-                            "Aplicando...";
-
-
-                        const formToSubmit =
-                            pendingHelpForm;
-
-
-                        helpOverlay.classList.remove(
-                            "show"
-                        );
-
-
-                        document.body.style.overflow =
-                            "";
-
-
-                        formToSubmit.submit();
-
-
-                    }
-                );
-
-
-                /* ==================================================
-                   CLICAR FORA FECHA O MODAL
-                ================================================== */
-
-                helpOverlay.addEventListener(
-                    "click",
-                    function (event) {
-
-
-                        if (
-                            event.target === helpOverlay &&
-                            !helpBeingSubmitted
-                        ) {
-
-                            closeHelpModal();
+                            button.classList.add("wrong-answer");
 
                         }
 
-
-                    }
-                );
+                    });
 
 
-                /* ==================================================
-                   ESC FECHA O MODAL
-                ================================================== */
 
-                document.addEventListener(
-                    "keydown",
-                    function (event) {
+                    helpButtons.forEach(function (button) {
+
+                        button.disabled = true;
+
+                    });
 
 
-                        if (
-                            event.key === "Escape" &&
-                            helpOverlay.classList.contains("show") &&
-                            !helpBeingSubmitted
-                        ) {
 
-                            closeHelpModal();
+                    /* Texto da resposta correta */
+
+                    let correctAnswerText = "";
+
+
+
+                    optionButtons.forEach(function (button) {
+
+                        const answer = (
+
+                            button.dataset.answer || ""
+
+                        ).trim().toUpperCase();
+
+
+
+                        if (answer === correctAnswer) {
+
+                            correctAnswerText =
+
+                                button.dataset.answerText || "";
 
                         }
 
+                    });
 
-                    }
-                );
 
 
-                /* ==================================================
-                   EVENTOS DAS ALTERNATIVAS
-                ================================================== */
+                    /* Feedback */
 
-                optionForms.forEach(
-                    function (form) {
+                    feedback.classList.remove("correct", "wrong");
 
+                    feedback.classList.add(
 
-                        form.addEventListener(
-                            "submit",
-                            function (event) {
+                        "show",
 
+                        isCorrect ? "correct" : "wrong"
 
-                                event.preventDefault();
+                    );
 
 
-                                if (answerSubmitted) {
-                                    return;
-                                }
 
+                    feedbackDescription.textContent = isCorrect
 
-                                answerSubmitted = true;
-                                form.setAttribute("aria-busy", "true");
+                        ? "✓ Correto! Próxima pergunta em instantes."
 
+                        : "✕ Incorreto. A resposta certa é " +
 
-                                const selectedAnswer =
-                                    (
-                                        form.dataset.answer || ""
-                                    )
-                                        .trim()
-                                        .toUpperCase();
+                          correctAnswer +
 
+                          " — " +
 
-                                const isCorrect =
-                                    selectedAnswer === correctAnswer;
+                          correctAnswerText +
 
+                          ".";
 
-                                /* ==================================
-                                   BLOQUEIA ALTERNATIVAS
-                                ================================== */
 
-                                optionButtons.forEach(
-                                    function (button) {
 
-                                        button.disabled = true;
+                    /* Contagem regressiva e envio ao Django */
 
+                    let seconds = 3;
 
-                                        button.classList.add(
-                                            "answer-disabled"
-                                        );
+                    countdownElement.textContent = seconds;
 
-                                    }
-                                );
 
 
-                                /* ==================================
-                                   BLOQUEIA AJUDAS
-                                ================================== */
+                    const countdownInterval = setInterval(function () {
 
-                                helpButtons.forEach(
-                                    function (button) {
+                        seconds--;
 
-                                        button.disabled = true;
 
-                                    }
-                                );
 
+                        if (seconds > 0) {
 
-                                /* ==================================
-                                   MARCA CORRETA / ERRADA
-                                ================================== */
+                            countdownElement.textContent = seconds;
 
-                                optionButtons.forEach(
-                                    function (button) {
+                        } else {
 
+                            clearInterval(countdownInterval);
 
-                                        const answer =
-                                            (
-                                                button.dataset.answer || ""
-                                            )
-                                                .trim()
-                                                .toUpperCase();
+                        }
 
+                    }, 1000);
 
-                                        if (
-                                            answer === correctAnswer
-                                        ) {
 
 
-                                            button.classList.remove(
-                                                "answer-disabled"
-                                            );
+                    setTimeout(function () {
 
+                        form.submit();
 
-                                            button.classList.add(
-                                                "correct-answer"
-                                            );
+                    }, 3000);
 
+                });
 
-                                        }
+            });
 
-
-                                        if (
-                                            answer === selectedAnswer &&
-                                            !isCorrect
-                                        ) {
-
-
-                                            button.classList.remove(
-                                                "answer-disabled"
-                                            );
-
-
-                                            button.classList.add(
-                                                "wrong-answer"
-                                            );
-
-
-                                        }
-
-
-                                    }
-                                );
-
-
-                                /* ==================================
-                                   FEEDBACK VISUAL
-                                ================================== */
-
-                                let correctAnswerText = "";
-
-                                optionButtons.forEach(
-                                    function (button) {
-                                        const answer =
-                                            (button.dataset.answer || "")
-                                                .trim()
-                                                .toUpperCase();
-
-                                        if (answer === correctAnswer) {
-                                            correctAnswerText =
-                                                button.dataset.answerText || "";
-                                        }
-                                    }
-                                );
-
-                                feedback.classList.remove(
-                                    "correct",
-                                    "wrong"
-                                );
-
-                                feedback.classList.add(
-                                    "show",
-                                    isCorrect ? "correct" : "wrong"
-                                );
-
-                                feedbackDescription.textContent =
-                                    isCorrect
-                                        ? "✓ Correto! Próxima pergunta em instantes."
-                                        : "✕ Incorreto. A resposta certa é " +
-                                          correctAnswer +
-                                          " — " +
-                                          correctAnswerText +
-                                          ".";
-
-
-                                /* ==================================
-                                   CONTAGEM REGRESSIVA
-                                ================================== */
-
-                                let seconds = 3;
-
-
-                                countdownElement.textContent =
-                                    seconds;
-
-
-                                const countdownInterval =
-                                    setInterval(
-                                        function () {
-
-
-                                            seconds--;
-
-
-                                            if (seconds > 0) {
-
-
-                                                countdownElement.textContent =
-                                                    seconds;
-
-
-                                            } else {
-
-
-                                                clearInterval(
-                                                    countdownInterval
-                                                );
-
-
-                                            }
-
-
-                                        },
-                                        1000
-                                    );
-
-
-                                /* ==================================
-                                   ENVIA APÓS 3 SEGUNDOS
-                                ================================== */
-
-                                setTimeout(
-                                    function () {
-
-                                        form.submit();
-
-                                    },
-                                    3000
-                                );
-
-
-                            }
-                        );
-
-
-                    }
-                );
-
-
-            }
-        );
+        });
 
     </script>
-
 
 </body>
 

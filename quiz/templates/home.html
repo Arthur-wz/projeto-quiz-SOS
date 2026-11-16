@@ -1,105 +1,738 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% load static %} <!DOCTYPE html>
     <title>Quiz SOS</title>
+
     <link rel="stylesheet" href="{% static 'css/quiz.css' %}">
+
     {% if tema_css_inline %}
         <style>{{ tema_css_inline|safe }}</style>
     {% endif %}
-</head>
-<body>
-    <main class="page-shell">
+
+    <style>
+        /* =====================================================
+           MENU HAMBÚRGUER — CSS LOCAL DA HOME
+           ===================================================== */
+
+        :root {
+            --qs-menu-top: 22px;
+            --qs-menu-left: 22px;
+            --qs-menu-width: 310px;
+            --qs-menu-bg: #080d20;
+            --qs-menu-border: rgba(139, 111, 255, 0.25);
+            --qs-menu-accent: #8055ff;
+            --qs-menu-text: #f5f6ff;
+            --qs-menu-muted: #a5aecb;
+        }
+
+        .qs-menu-trigger {
+            position: fixed;
+            top: var(--qs-menu-top);
+            left: var(--qs-menu-left);
+            z-index: 1202;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 0;
+            border: 1px solid rgba(160, 139, 255, 0.38);
+            border-radius: 14px;
+            background: rgba(8, 13, 32, 0.90);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            cursor: pointer;
+            transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .qs-menu-trigger:hover {
+            background: #171333;
+            border-color: var(--qs-menu-accent);
+            transform: translateY(-1px);
+        }
+
+        .qs-menu-trigger:focus-visible,
+        .qs-menu-dismiss:focus-visible,
+        .qs-menu-link:focus-visible,
+        .qs-menu-logout:focus-visible {
+            outline: 2px solid #b9a6ff;
+            outline-offset: 3px;
+        }
+
+        .qs-menu-trigger span {
+            display: block;
+            width: 20px;
+            height: 2px;
+            border-radius: 99px;
+            background: #ffffff;
+            transition: transform 0.22s ease, opacity 0.18s ease;
+        }
+
+        .qs-menu-trigger.is-active span:nth-child(1) {
+            transform: translateY(7px) rotate(45deg);
+        }
+
+        .qs-menu-trigger.is-active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .qs-menu-trigger.is-active span:nth-child(3) {
+            transform: translateY(-7px) rotate(-45deg);
+        }
+
+        .qs-menu-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 1200;
+            background: rgba(0, 0, 0, 0.62);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+
+        .qs-menu-backdrop.is-visible {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .qs-menu-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1201;
+            width: min(var(--qs-menu-width), calc(100vw - 42px));
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+            padding: 24px 18px 20px;
+            overflow-y: auto;
+            color: var(--qs-menu-text);
+            background:
+                radial-gradient(circle at 0% 0%, rgba(111, 69, 255, 0.19), transparent 38%),
+                var(--qs-menu-bg);
+            border-right: 1px solid var(--qs-menu-border);
+            box-shadow: 18px 0 55px rgba(0, 0, 0, 0.38);
+            transform: translateX(-105%);
+            visibility: hidden;
+            transition: transform 0.28s ease, visibility 0.28s ease;
+        }
+
+        .qs-menu-panel.is-open {
+            transform: translateX(0);
+            visibility: visible;
+        }
+
+        .qs-menu-heading {
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+        }
+
+        .qs-menu-brand {
+            color: #ffffff;
+            font-size: 1.12rem;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            text-decoration: none;
+        }
+
+        .qs-menu-brand strong {
+            color: #a78bff;
+        }
+
+        .qs-menu-dismiss {
+            width: 38px;
+            height: 38px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 11px;
+            background: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
+            font-size: 1.7rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .qs-menu-account {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin: 20px 0 18px;
+            padding: 14px;
+            border: 1px solid rgba(128, 85, 255, 0.24);
+            border-radius: 13px;
+            background: rgba(128, 85, 255, 0.09);
+            overflow-wrap: anywhere;
+        }
+
+        .qs-menu-account-label {
+            color: var(--qs-menu-muted);
+            font-size: 0.65rem;
+            font-weight: 800;
+            letter-spacing: 1.1px;
+        }
+
+        .qs-menu-account strong {
+            color: #ffffff;
+            font-size: 0.95rem;
+        }
+
+        .qs-menu-navigation {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .qs-menu-link {
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            box-sizing: border-box;
+            padding: 10px 13px;
+            border: 1px solid transparent;
+            border-radius: 11px;
+            color: #e8eaff;
+            font-size: 0.91rem;
+            font-weight: 650;
+            text-decoration: none;
+            transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+        }
+
+        .qs-menu-link:hover {
+            color: #ffffff;
+            border-color: rgba(128, 85, 255, 0.28);
+            background: rgba(128, 85, 255, 0.14);
+        }
+
+        .qs-menu-icon {
+            width: 23px;
+            flex: 0 0 23px;
+            color: #ad96ff;
+            font-size: 1.2rem;
+            text-align: center;
+        }
+
+        .qs-menu-footer {
+            margin-top: auto;
+            padding-top: 18px;
+        }
+
+        .qs-menu-logout {
+            width: 100%;
+            min-height: 46px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            border: 1px solid rgba(255, 105, 125, 0.28);
+            border-radius: 11px;
+            background: rgba(255, 82, 108, 0.09);
+            color: #ffb3bf;
+            font-size: 0.88rem;
+            font-weight: 750;
+            cursor: pointer;
+            transition: background 0.18s ease, border-color 0.18s ease;
+        }
+
+        .qs-menu-logout:hover {
+            background: rgba(255, 82, 108, 0.17);
+            border-color: rgba(255, 105, 125, 0.55);
+        }
+
+        .qs-menu-footer-guest p {
+            margin: 0;
+            padding: 13px;
+            border-radius: 11px;
+            background: rgba(255, 255, 255, 0.045);
+            color: var(--qs-menu-muted);
+            font-size: 0.78rem;
+            line-height: 1.55;
+        }
+
+        body.qs-menu-locked {
+            overflow: hidden;
+        }
+
+        /* =====================================================
+           ESTILOS ORIGINAIS DA HOME
+           ===================================================== */
+
+        .hero-content > .hero-card {
+            width: 95%;
+            max-width: 1500px;
+            min-height: 0;
+            padding: 10px 25px;
+            margin: 0 auto;
+            box-sizing: border-box;
+            align-items: start;
+            gap: 1.25rem;
+        }
+
+        .nextgen-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            width: 100%;
+            max-width: 660px;
+            box-sizing: border-box;
+            margin: 24px 0 0;
+            padding: 10px 14px;
+            border: 1px solid rgba(105, 69, 255, 0.45);
+            border-radius: 16px;
+            background: rgba(4, 8, 25, 0.88);
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .nextgen-brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .nextgen-logo {
+            display: block;
+            flex-shrink: 0;
+            width: 44px;
+            height: 44px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 2px solid #663cff;
+            box-shadow: 0 0 14px rgba(102, 60, 255, 0.25);
+        }
+
+        .nextgen-info {
+            min-width: 0;
+        }
+
+        .nextgen-name {
+            margin: 0;
+            color: #fff;
+            font-size: 0.95rem;
+            font-weight: 850;
+            letter-spacing: 1.1px;
+            line-height: 1.3;
+        }
+
+        .nextgen-name span {
+            background: linear-gradient(90deg, #176bff, #bd35ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nextgen-description {
+            margin: 4px 0 0;
+            color: #aab5d2;
+            font-size: 0.68rem;
+            letter-spacing: 0.8px;
+        }
+
+        .nextgen-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            flex-shrink: 0;
+            padding: 10px 14px;
+            border: 1px solid rgba(127, 94, 255, 0.6);
+            border-radius: 999px;
+            background: linear-gradient(110deg, #155bea, #7925e8);
+            color: #fff;
+            font-size: 0.8rem;
+            font-weight: 800;
+            text-decoration: none;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .nextgen-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(87, 57, 255, 0.3);
+        }
+
+        .nextgen-link:focus-visible,
+        .nextgen-brand:focus-visible {
+            outline: 2px solid #fff;
+            outline-offset: 4px;
+        }
+
+        @media (max-width: 980px) {
+            .hero-content > .hero-card {
+                width: 100%;
+                padding: 28px;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .hero-content > .hero-card {
+                width: 100%;
+                min-height: auto;
+                padding: 22px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            :root {
+                --qs-menu-top: 14px;
+                --qs-menu-left: 14px;
+                --qs-menu-width: 290px;
+            }
+
+            .qs-menu-trigger {
+                width: 44px;
+                height: 44px;
+                border-radius: 12px;
+            }
+
+            .qs-menu-panel {
+                padding: 18px 15px 16px;
+            }
+
+            .nextgen-bar {
+                gap: 9px;
+                padding: 9px;
+                margin-top: 18px;
+            }
+
+            .nextgen-brand {
+                gap: 8px;
+            }
+
+            .nextgen-logo {
+                width: 38px;
+                height: 38px;
+            }
+
+            .nextgen-name {
+                font-size: 0.78rem;
+                letter-spacing: 0.5px;
+            }
+
+            .nextgen-description {
+                font-size: 0.58rem;
+                letter-spacing: 0.2px;
+            }
+
+            .nextgen-link {
+                padding: 9px 10px;
+                font-size: 0.7rem;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .nextgen-description {
+                display: none;
+            }
+
+            .nextgen-link {
+                padding: 8px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .qs-menu-trigger,
+            .qs-menu-trigger span,
+            .qs-menu-backdrop,
+            .qs-menu-panel,
+            .qs-menu-link,
+            .qs-menu-logout,
+            .nextgen-link {
+                transition: none;
+            }
+        }
+    </style>
+
+        <!-- MENU HAMBÚRGUER: HTML DIRETO NA HOME -->
+        <div class="qs-menu-backdrop" id="qsMenuBackdrop" aria-hidden="true"></div>
+
+        <button
+            class="qs-menu-trigger"
+            id="qsMenuTrigger"
+            type="button"
+            aria-label="Abrir menu de navegação"
+            aria-controls="qsSideMenu"
+            aria-expanded="false"
+        >
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <aside
+            class="qs-menu-panel"
+            id="qsSideMenu"
+            aria-label="Menu principal"
+            aria-hidden="true"
+            tabindex="-1"
+        >
+            <div class="qs-menu-heading">
+                <a class="qs-menu-brand" href="{% url 'home' %}">
+                    QUIZ <strong>SOS</strong>
+                </a>
+
+                <button
+                    class="qs-menu-dismiss"
+                    id="qsMenuDismiss"
+                    type="button"
+                    aria-label="Fechar menu"
+                >
+                    &times;
+                </button>
+            </div>
+
+            <div class="qs-menu-account">
+                {% if request.user.is_authenticated %}
+                    <span class="qs-menu-account-label">SESSÃO CONECTADA</span>
+                    <strong>{{ request.user.username }}</strong>
+                {% else %}
+                    <span class="qs-menu-account-label">BEM-VINDO AO</span>
+                    <strong>Quiz SOS</strong>
+                {% endif %}
+            </div>
+
+            <nav class="qs-menu-navigation">
+                <a href="{% url 'home' %}" class="qs-menu-link">
+                    <span class="qs-menu-icon" aria-hidden="true">⌂</span>
+                    <span>Início</span>
+                </a>
+
+                {% if request.user.is_authenticated %}
+                    <a href="{% url 'perfil' %}" class="qs-menu-link">
+                        <span class="qs-menu-icon" aria-hidden="true">♙</span>
+                        <span>Meu perfil</span>
+                    </a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="qs-menu-link">
+                        <span class="qs-menu-icon" aria-hidden="true">↪</span>
+                        <span>Entrar</span>
+                    </a>
+
+                    <a href="{% url 'criar_usuario' %}" class="qs-menu-link">
+                        <span class="qs-menu-icon" aria-hidden="true">＋</span>
+                        <span>Criar conta</span>
+                    </a>
+                {% endif %}
+
+                <a href="{% url 'ranking' %}" class="qs-menu-link">
+                    <span class="qs-menu-icon" aria-hidden="true">♛</span>
+                    <span>Ranking</span>
+                </a>
+
+                <a href="{% url 'kahoot_inicio' %}" class="qs-menu-link">
+                    <span class="qs-menu-icon" aria-hidden="true">◈</span>
+                    <span>Modo Kahoot</span>
+                </a>
+
+                <a href="{% url 'temas' %}" class="qs-menu-link">
+                    <span class="qs-menu-icon" aria-hidden="true">◐</span>
+                    <span>Temas</span>
+                </a>
+            </nav>
+
+            {% if request.user.is_authenticated %}
+                <div class="qs-menu-footer">
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="qs-menu-logout">
+                            <span aria-hidden="true">↗</span>
+                            Sair da conta
+                        </button>
+                    </form>
+                </div>
+            {% else %}
+                <div class="qs-menu-footer qs-menu-footer-guest">
+                    <p>Entre na sua conta para acessar seu perfil e os recursos disponíveis.</p>
+                </div>
+            {% endif %}
+        </aside>
+
+        <!-- Vídeo de fundo -->
         <video class="hero-video" autoplay muted loop playsinline>
             <source src="{% static 'css/quiz-sos.mp4' %}" type="video/mp4">
         </video>
+
         <div class="hero-overlay"></div>
 
         <section class="hero-content">
             <article class="hero-card">
+
                 <div>
                     <span class="eyebrow">Quiz SOS</span>
-                    <h1 class="hero-title">Estude jogando com ritmo de programa</h1>
+
+                    <h1 class="hero-title">
+                        Estude jogando com ritmo de programa
+                    </h1>
+
                     <p class="hero-copy">
-                        O modo solo sorteia {{ total_perguntas }} perguntas aleatorias do banco,
+                        O modo solo sorteia {{ total_perguntas }} perguntas aleatórias do banco,
                         soma seus acertos e registra o resultado da partida no sistema.
                     </p>
 
                     {% if usuario_logado %}
                         <p class="panel-note">
-                            Conta conectada: <strong>{{ usuario_logado.username }}</strong>.
-                            Seu acesso ao quiz, temas e modo Kahoot ja esta liberado.
+                            Conta conectada:
+                            <strong>{{ usuario_logado.username }}</strong>.
+                            Seu acesso ao quiz, temas e modo Kahoot já está liberado.
                         </p>
                     {% endif %}
 
+                    <!-- Mensagens do Django -->
                     {% if messages %}
                         <div class="alerts">
                             {% for message in messages %}
-                                <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+                                <div class="alert alert-{{ message.tags|default:'info' }}">
+                                    {{ message }}
+                                </div>
                             {% endfor %}
                         </div>
                     {% endif %}
 
+                    <!-- Botões de navegação e jogo -->
                     <div class="hero-actions">
+
                         <form method="post" action="{% url 'iniciar_partida' %}">
                             {% csrf_token %}
-                            <button type="submit" class="btn btn-primary">Iniciar partida</button>
+                            <button type="submit" class="btn btn-primary">
+                                Iniciar partida
+                            </button>
                         </form>
 
                         {% if partida_em_andamento %}
-                            <a href="{% url 'continuar_partida' %}" class="btn btn-secondary">Continuar partida</a>
+                            <a href="{% url 'continuar_partida' %}" class="btn btn-secondary">
+                                Continuar partida
+                            </a>
+
                             <form method="post" action="{% url 'reiniciar_partida' %}">
                                 {% csrf_token %}
-                                <button type="submit" class="btn btn-ghost">Encerrar partida atual</button>
+                                <button type="submit" class="btn btn-ghost">
+                                    Encerrar partida atual
+                                </button>
                             </form>
                         {% endif %}
 
                         {% if not request.user.is_authenticated %}
-                            <a href="{% url 'login' %}" class="btn btn-secondary">Login</a>
+                            <a href="{% url 'login' %}" class="btn btn-secondary">
+                                Login
+                            </a>
                         {% else %}
+                            <a href="{% url 'perfil' %}" class="btn btn-secondary">
+                                Perfil
+                            </a>
+
                             <form method="post" action="{% url 'logout' %}">
                                 {% csrf_token %}
-                                <button type="submit" class="btn btn-ghost">Sair da conta</button>
+                                <button type="submit" class="btn btn-ghost">
+                                    Sair da conta
+                                </button>
                             </form>
                         {% endif %}
-                        <a href="{% url 'ranking' %}" class="btn btn-secondary">Ranking</a>
-                        <a href="{% url 'kahoot_inicio' %}" class="btn btn-secondary">Modo Kahoot</a>
-                        <a href="{% url 'temas' %}" class="btn btn-secondary">Temas</a>
+
+                        <a href="{% url 'ranking' %}" class="btn btn-secondary">
+                            Ranking
+                        </a>
+
+                        <a href="{% url 'kahoot_inicio' %}" class="btn btn-secondary">
+                            Modo Kahoot
+                        </a>
+
+                        <a href="{% url 'temas' %}" class="btn btn-secondary">
+                            Temas
+                        </a>
+
                         {% if not request.user.is_authenticated %}
-                            <a href="{% url 'criar_usuario' %}" class="btn btn-ghost">Criar usuario</a>
+                            <a href="{% url 'criar_usuario' %}" class="btn btn-ghost">
+                                Criar usuário
+                            </a>
                         {% endif %}
+
+                    </div>
+
+                    <!-- Divulgação Next Gen Devs -->
+                    <div class="nextgen-bar">
+                        <a
+                            class="nextgen-brand"
+                            href="https://bio.site/NextGenDevs"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="Conheça a Next Gen Devs"
+                        >
+                            <img
+                                class="nextgen-logo"
+                                src="{% static 'img/nextgen-devs.jpeg' %}"
+                                alt="Logo da Next Gen Devs"
+                            >
+
+                            <div class="nextgen-info">
+                                <p class="nextgen-name">
+                                    NEXT <span>GEN</span> DEVS
+                                </p>
+
+                                <p class="nextgen-description">
+                                    CÓDIGO · CRIAÇÃO · IMPACTO
+                                </p>
+                            </div>
+                        </a>
+
+                        <a
+                            class="nextgen-link"
+                            href="https://bio.site/NextGenDevs"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            Conheça a gente
+                            <span aria-hidden="true">↗</span>
+                        </a>
                     </div>
                 </div>
 
+                <!-- Resumo lateral -->
                 <aside class="hero-panel">
-                    <span class="eyebrow">Resumo rapido</span>
+                    <span class="eyebrow">Resumo rápido</span>
+
                     <div class="mini-grid">
+
                         <article class="mini-card">
                             <span class="mini-label">Perguntas cadastradas</span>
                             <span class="mini-value">{{ total_cadastradas }}</span>
                         </article>
+
                         <article class="mini-card">
                             <span class="mini-label">Perguntas por partida</span>
                             <span class="mini-value">{{ total_perguntas }}</span>
                         </article>
+
                         <article class="mini-card">
-                            <span class="mini-label">Pontuacao maxima</span>
+                            <span class="mini-label">Pontuação máxima</span>
                             <span class="mini-value">{{ total_perguntas }} x 10</span>
                         </article>
+
                         <article class="mini-card">
                             <span class="mini-label">Status atual</span>
                             <span class="mini-value">
                                 {% if partida_em_andamento %}
                                     Em andamento
                                 {% elif partida_finalizada %}
-                                    Ultima partida concluida
+                                    Última partida concluída
                                 {% else %}
                                     Pronto para jogar
                                 {% endif %}
                             </span>
                         </article>
+
                     </div>
 
                     {% if partida_em_andamento %}
@@ -108,17 +741,108 @@
                         </p>
                     {% else %}
                         <p class="panel-note">
-                            Tema atual: <strong>{{ tema_visual_atual.nome }}</strong>.
+                            Tema atual:
+                            <strong>{{ tema_visual_atual.nome }}</strong>.
+
                             {% if request.user.is_authenticated %}
-                                Abra a galeria para trocar o visual entre os temas disponiveis e testar o modo Kahoot local.
+                                Abra a galeria para trocar o visual entre os temas disponíveis
+                                e testar o modo Kahoot local.
                             {% else %}
-                                Entre com sua conta para personalizar o visual com os temas disponiveis e liberar o modo Kahoot.
+                                Entre com sua conta para personalizar o visual com os temas
+                                disponíveis e liberar o modo Kahoot.
                             {% endif %}
                         </p>
                     {% endif %}
                 </aside>
+
             </article>
         </section>
     </main>
-</body>
-</html>
+
+    <!-- JavaScript do menu: permanece dentro da Home -->
+    <script>
+        (function () {
+            "use strict";
+
+            function inicializarMenuHamburguer() {
+                const trigger = document.getElementById("qsMenuTrigger");
+                const menu = document.getElementById("qsSideMenu");
+                const backdrop = document.getElementById("qsMenuBackdrop");
+                const closeButton = document.getElementById("qsMenuDismiss");
+
+                if (!trigger || !menu || !backdrop || !closeButton) {
+                    return;
+                }
+
+                function abrirMenu() {
+                    menu.classList.add("is-open");
+                    backdrop.classList.add("is-visible");
+                    trigger.classList.add("is-active");
+
+                    trigger.setAttribute("aria-expanded", "true");
+                    trigger.setAttribute("aria-label", "Fechar menu");
+                    menu.setAttribute("aria-hidden", "false");
+                    backdrop.setAttribute("aria-hidden", "false");
+
+                    document.body.classList.add("qs-menu-locked");
+                    closeButton.focus();
+                }
+
+                function fecharMenu(devolverFoco) {
+                    menu.classList.remove("is-open");
+                    backdrop.classList.remove("is-visible");
+                    trigger.classList.remove("is-active");
+
+                    trigger.setAttribute("aria-expanded", "false");
+                    trigger.setAttribute("aria-label", "Abrir menu de navegação");
+                    menu.setAttribute("aria-hidden", "true");
+                    backdrop.setAttribute("aria-hidden", "true");
+
+                    document.body.classList.remove("qs-menu-locked");
+
+                    if (devolverFoco) {
+                        trigger.focus();
+                    }
+                }
+
+                trigger.addEventListener("click", function () {
+                    const aberto = trigger.getAttribute("aria-expanded") === "true";
+
+                    if (aberto) {
+                        fecharMenu(false);
+                    } else {
+                        abrirMenu();
+                    }
+                });
+
+                closeButton.addEventListener("click", function () {
+                    fecharMenu(true);
+                });
+
+                backdrop.addEventListener("click", function () {
+                    fecharMenu(true);
+                });
+
+                document.addEventListener("keydown", function (event) {
+                    if (
+                        event.key === "Escape" &&
+                        trigger.getAttribute("aria-expanded") === "true"
+                    ) {
+                        fecharMenu(true);
+                    }
+                });
+
+                menu.querySelectorAll("a").forEach(function (link) {
+                    link.addEventListener("click", function () {
+                        fecharMenu(false);
+                    });
+                });
+            }
+
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", inicializarMenuHamburguer);
+            } else {
+                inicializarMenuHamburguer();
+            }
+        })();
+    </script>
