@@ -7,7 +7,6 @@ import random
 from datetime import datetime, time, timedelta
 
 from django.contrib import messages
-<<<<<<< HEAD
 from django.contrib.auth import (
     authenticate,
     login as auth_login,
@@ -18,12 +17,6 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email, URLValidator
 from django.contrib.auth.password_validation import validate_password
-=======
-
-from django.contrib.auth import authenticate, login as auth_login, logout as auth_logout
-from django.contrib.auth.decorators import login_required
-
->>>>>>> b371e78470a6f1508cf5606777aac1c874fdee88
 from django.contrib.auth.models import User
 
 from django.db.models import Count, Sum
@@ -51,11 +44,7 @@ from .models import (
     ParticipanteSalaKahoot,
 
     PerfilUsuario,
-<<<<<<< HEAD
     PerfilPublico,
-=======
-
->>>>>>> b371e78470a6f1508cf5606777aac1c874fdee88
     Pergunta,
 
     RespostaPartida,
@@ -1897,7 +1886,6 @@ def _montar_fila_sem_repeticao_recente(request, perguntas):
     historico_atualizado = (textos_recentes_validos + textos_selecionados)[-len(textos_disponiveis):]
 
     request.session[QUIZ_RECENT_IDS_SESSION_KEY] = historico_atualizado
-<<<<<<< HEAD
     return fila
 
 @login_required
@@ -2017,27 +2005,3 @@ def perfil(request):
     }
 
     return render(request, "perfil.html", context)
-=======
-
-    return fila
-
-@login_required
-
-def perfil(request):
-    usuario = request.user
-
-    partidas = Partida.objects.filter(
-        usuario=usuario,
-        status=Partida.STATUS_FINALIZADA,
-    )
-
-    contexto = {
-        "usuario_perfil": usuario,
-        "total_partidas": partidas.count(),
-        "total_acertos": sum(partida.acertos for partida in partidas),
-        "pontuacao_total": sum(partida.pontuacao_total for partida in partidas),
-        "ultimas_partidas": partidas.order_by("-encerrada_em")[:5],
-    }
-
-    return render(request, "perfil.html", contexto)
->>>>>>> b371e78470a6f1508cf5606777aac1c874fdee88
