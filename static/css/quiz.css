@@ -112,10 +112,11 @@ a {
     backdrop-filter: blur(14px);
 }
 
-.hero-card {
-    width: min(72rem, 100%);
+..hero-card {
+    width: min(30rem, 50%);
+    min-height: 150px;
     border-radius: 2rem;
-    padding: 3rem;
+    padding: 2.5rem;
     display: grid;
     grid-template-columns: 1.35fr 1fr;
     gap: 2rem;
