@@ -4,7 +4,16 @@ import random
 from datetime import datetime, time, timedelta
 
 from django.contrib import messages
-from django.contrib.auth import authenticate, login as auth_login, logout as auth_logout
+from django.contrib.auth import (
+    authenticate,
+    login as auth_login,
+    logout as auth_logout,
+    update_session_auth_hash,
+)
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email, URLValidator
+from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.models import User
 from django.db.models import Count, Sum
 from django.shortcuts import get_object_or_404, redirect, render
@@ -21,6 +30,7 @@ from .models import (
     PerguntaSalaKahoot,
     ParticipanteSalaKahoot,
     PerfilUsuario,
+    PerfilPublico,
     Pergunta,
     RespostaPartida,
     RespostaSalaKahoot,
@@ -1167,3 +1177,121 @@ def _montar_fila_sem_repeticao_recente(request, perguntas):
     historico_atualizado = (textos_recentes_validos + textos_selecionados)[-len(textos_disponiveis):]
     request.session[QUIZ_RECENT_IDS_SESSION_KEY] = historico_atualizado
     return fila
+
+@login_required
+def perfil(request):
+    perfil_publico, _ = PerfilPublico.objects.get_or_create(
+        usuario=request.user
+    )
+
+    if request.method == "POST":
+        acao = request.POST.get("acao", "")
+
+        if acao == "atualizar_perfil":
+            username = request.POST.get("username", "").strip()
+            first_name = request.POST.get("first_name", "").strip()
+            last_name = request.POST.get("last_name", "").strip()
+            email = request.POST.get("email", "").strip().lower()
+
+            if not username:
+                messages.error(request, "O nome de usuario nao pode ficar vazio.")
+            elif User.objects.filter(username=username).exclude(pk=request.user.pk).exists():
+                messages.error(request, "Esse nome de usuario ja esta em uso.")
+            elif email and User.objects.filter(email__iexact=email).exclude(pk=request.user.pk).exists():
+                messages.error(request, "Esse email ja esta cadastrado.")
+            elif email:
+                try:
+                    validate_email(email)
+
+                    # Contas sem senha local podem usar login Google.
+                    # Evitamos alterar o email ate o fluxo de identidade ser ajustado.
+                    if not request.user.has_usable_password() and email != request.user.email:
+                        messages.error(
+                            request,
+                            "Contas com login Google nao podem alterar o email por enquanto."
+                        )
+                    else:
+                        request.user.username = username
+                        request.user.first_name = first_name
+                        request.user.last_name = last_name
+                        request.user.email = email
+                        request.user.save()
+                        messages.success(request, "Perfil atualizado com sucesso.")
+                except ValidationError:
+                    messages.error(request, "Informe um email valido.")
+            else:
+                request.user.username = username
+                request.user.first_name = first_name
+                request.user.last_name = last_name
+                request.user.save()
+                messages.success(request, "Perfil atualizado com sucesso.")
+
+        elif acao == "atualizar_descricao":
+            descricao = request.POST.get("descricao_perfil", "").strip()
+
+            if len(descricao) > 300:
+                messages.error(request, "A descricao deve ter no maximo 300 caracteres.")
+            else:
+                perfil_publico.descricao_perfil = descricao
+                perfil_publico.save(update_fields=["descricao_perfil", "atualizado_em"])
+                messages.success(request, "Descricao atualizada com sucesso.")
+
+        elif acao == "atualizar_foto":
+            foto_url = request.POST.get("foto_url", "").strip()
+
+            if foto_url:
+                try:
+                    URLValidator(schemes=["https"])(foto_url)
+                except ValidationError:
+                    messages.error(request, "Informe uma URL HTTPS valida.")
+                    return redirect("perfil")
+
+            perfil_publico.foto_url = foto_url or None
+            perfil_publico.save(update_fields=["foto_url", "atualizado_em"])
+            messages.success(request, "Foto de perfil atualizada.")
+
+        elif acao == "alterar_senha":
+            senha_atual = request.POST.get("current_password", "")
+            nova_senha = request.POST.get("new_password", "")
+            confirmar_senha = request.POST.get("confirm_password", "")
+
+            if not request.user.has_usable_password():
+                messages.error(
+                    request,
+                    "Sua conta utiliza login Google e nao possui senha local para alterar."
+                )
+            elif not request.user.check_password(senha_atual):
+                messages.error(request, "A senha atual esta incorreta.")
+            elif nova_senha != confirmar_senha:
+                messages.error(request, "As novas senhas nao coincidem.")
+            else:
+                try:
+                    validate_password(nova_senha, user=request.user)
+                    request.user.set_password(nova_senha)
+                    request.user.save()
+                    update_session_auth_hash(request, request.user)
+                    messages.success(request, "Senha alterada com sucesso.")
+                except ValidationError as erro:
+                    messages.error(request, " ".join(erro.messages))
+
+        return redirect("perfil")
+
+    partidas = Partida.objects.filter(
+        usuario=request.user,
+        status=Partida.STATUS_FINALIZADA,
+    )
+
+    estatisticas = partidas.aggregate(
+        total_partidas=Count("id"),
+        total_pontos=Sum("pontuacao_total"),
+        total_acertos=Sum("acertos"),
+    )
+
+    context = {
+        "perfil_publico": perfil_publico,
+        "total_partidas": estatisticas["total_partidas"] or 0,
+        "total_pontos": estatisticas["total_pontos"] or 0,
+        "total_acertos": estatisticas["total_acertos"] or 0,
+    }
+
+    return render(request, "perfil.html", context)
