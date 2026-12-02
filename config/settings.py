@@ -1,3 +1,4 @@
+
 import os
 from pathlib import Path
 
@@ -60,7 +61,7 @@ ROOT_URLCONF = 'config.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [BASE_DIR / 'templates'],  # opcional para templates globais
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -85,7 +86,8 @@ if DATABASE_URL.startswith(("postgres://", "postgresql://")):
     DATABASES = {
         "default": dj_database_url.config(
             default=DATABASE_URL,
-            conn_max_age=600,
+            conn_max_age=60,
+            conn_health_checks=True,
             ssl_require=True,
         )
     }
@@ -95,8 +97,11 @@ else:
         "Confira o arquivo .env."
     )
 
+# Sites
 
 SITE_ID = 1
+
+# Autenticação
 
 AUTHENTICATION_BACKENDS = [
     'django.contrib.auth.backends.ModelBackend',
