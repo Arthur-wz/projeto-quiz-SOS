@@ -1,11 +1,12 @@
 ﻿import json
-
 import os
-
 import random
 
 from datetime import datetime, time, timedelta
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import (
     authenticate,
@@ -14,68 +15,44 @@ from django.contrib.auth import (
     update_session_auth_hash,
 )
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
+from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email, URLValidator
-from django.contrib.auth.password_validation import validate_password
-from django.contrib.auth.models import User
-
 from django.db.models import Count, Sum
-
 from django.shortcuts import get_object_or_404, redirect, render
-
 from django.urls import NoReverseMatch, reverse
-
 from django.utils import timezone
-
 from django.views.decorators.http import require_POST
 
-from urllib.error import HTTPError, URLError
-
-from urllib.request import Request, urlopen
-
-from django.conf import settings
-
 from .models import (
-
     Partida,
-
     PerguntaSalaKahoot,
-
     ParticipanteSalaKahoot,
-
     PerfilUsuario,
     PerfilPublico,
     Pergunta,
-
     RespostaPartida,
-
     RespostaSalaKahoot,
-
     SalaKahoot,
-
 )
 
 from .themes import DEFAULT_THEME_SLUG, listar_temas, obter_tema_por_slug
 
 QUIZ_SESSION_KEY = "quiz_state"
-
 QUIZ_RECENT_IDS_SESSION_KEY = "quiz_recent_question_ids"
 
 TOTAL_PERGUNTAS = 20
-
 PONTOS_POR_PERGUNTA = 10
-
 PONTOS_COM_AJUDA = 5
 
 HELP_SKIP = "skip"
-
 HELP_ELIMINATE = "eliminate"
 
 RANKING_LIMIT = 10
-
 KAHOOT_MIN_PERGUNTAS = 5
-
 KAHOOT_PONTOS_BASE = 1000
+
 
 def home(request):
 

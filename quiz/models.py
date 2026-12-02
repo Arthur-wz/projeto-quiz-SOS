@@ -212,6 +212,31 @@ class PerfilUsuario(models.Model):
         return True
 
 
+class PerfilPublico(models.Model):
+    """Dados públicos complementares do jogador, armazenados no Supabase."""
+
+    id = models.BigAutoField(primary_key=True)
+    usuario = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        db_column="usuario_id",
+        related_name="perfil_publico",
+    )
+    descricao_perfil = models.CharField(max_length=300, blank=True, default="")
+    foto_url = models.TextField(blank=True, null=True)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        managed = False
+        db_table = "quiz_perfil"
+        verbose_name = "Perfil publico"
+        verbose_name_plural = "Perfis publicos"
+
+    def __str__(self):
+        return f"Perfil publico de {self.usuario.username}"
+
+
 class SalaKahoot(models.Model):
     STATUS_AGUARDANDO = "aguardando"
     STATUS_EM_ANDAMENTO = "em_andamento"
