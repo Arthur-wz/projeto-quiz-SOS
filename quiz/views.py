@@ -1614,7 +1614,7 @@ def _validar_usuario_supabase(access_token):
 
         "SUPABASE_URL",
 
-        "https://iceodbbcaccrxdwdptds.supabase.co",
+        "https://iceodbbcaccrxdwdptds.supabase.co/auth/v1/callback",
 
     ).rstrip("/")
 
