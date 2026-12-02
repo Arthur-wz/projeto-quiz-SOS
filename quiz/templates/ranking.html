@@ -1,16 +1,19 @@
-
 {% load static %}
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#06132d">
+
     <title>Ranking | Quiz SOS</title>
 
     <link rel="stylesheet" href="{% static 'css/quiz.css' %}">
 
     {% if tema_css_inline %}
-        <style>{{ tema_css_inline|safe }}</style>
+        <style>
+            {{ tema_css_inline|safe }}
+        </style>
     {% endif %}
 
     {% if auto_refresh_ms %}
@@ -39,6 +42,8 @@
             border-radius: 14px;
             background: var(--surface, #071630);
             cursor: pointer;
+            box-shadow: 0 5px 20px #0003;
+            transition: opacity .2s ease, transform .2s ease, visibility .2s ease;
         }
 
         .qs-menu-trigger span {
@@ -47,6 +52,14 @@
             height: 2px;
             border-radius: 5px;
             background: var(--text, #f2f5ff);
+        }
+
+        /* O HAMBÚRGUER SOME ENQUANTO O MENU ESTÁ ABERTO */
+        body.qs-menu-open .qs-menu-trigger {
+            opacity: 0 !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+            transform: scale(.8) !important;
         }
 
         .qs-menu-backdrop {
@@ -68,6 +81,7 @@
             flex-direction: column;
             width: min(320px, 85vw);
             height: 100vh;
+            height: 100dvh;
             padding: 25px 20px;
             border-right: 1px solid var(--border, #20395e);
             background: var(--surface, #071630);
@@ -184,14 +198,24 @@
             overflow: hidden;
         }
 
+        /* ESPAÇO PARA O HAMBÚRGUER */
+        .page-shell {
+            padding-top: 25px;
+        }
+
         @media (max-width: 600px) {
             .qs-menu-trigger {
                 top: 14px;
                 left: 12px;
             }
+
+            .page-shell {
+                padding-top: 20px;
+            }
         }
 
         @media (prefers-reduced-motion: reduce) {
+            .qs-menu-trigger,
             .qs-menu-panel,
             .qs-menu-backdrop,
             .qs-menu-link {
@@ -253,7 +277,6 @@
         </div>
 
         <nav class="qs-menu-navigation">
-
             <a class="qs-menu-link" href="{% url 'home' %}">
                 <span class="qs-menu-icon">⌂</span>
                 <span>Início</span>
@@ -264,7 +287,22 @@
                     <span class="qs-menu-icon">◉</span>
                     <span>Meu perfil</span>
                 </a>
+            {% else %}
+                <a class="qs-menu-link" href="{% url 'login' %}">
+                    <span class="qs-menu-icon">●</span>
+                    <span>Entrar</span>
+                </a>
+
+                <a class="qs-menu-link" href="{% url 'criar_usuario' %}">
+                    <span class="qs-menu-icon">＋</span>
+                    <span>Criar conta</span>
+                </a>
             {% endif %}
+
+            <a class="qs-menu-link" href="{% url 'ranking' %}">
+                <span class="qs-menu-icon">♛</span>
+                <span>Ranking</span>
+            </a>
 
             <a class="qs-menu-link" href="{% url 'kahoot_inicio' %}">
                 <span class="qs-menu-icon">▣</span>
@@ -275,14 +313,12 @@
                 <span class="qs-menu-icon">◐</span>
                 <span>Temas</span>
             </a>
-
         </nav>
 
         {% if request.user.is_authenticated %}
             <div class="qs-menu-footer">
                 <form method="post" action="{% url 'logout' %}">
                     {% csrf_token %}
-
                     <button class="qs-menu-logout" type="submit">
                         Sair da conta
                     </button>
@@ -291,7 +327,7 @@
         {% endif %}
     </aside>
 
-    <!-- CONTEÚDO ORIGINAL DO RANKING -->
+    <!-- CONTEÚDO DO RANKING -->
     <main class="page-shell">
         <section class="result-layout">
 
@@ -299,12 +335,13 @@
                 <span class="eyebrow">Ranking</span>
 
                 <h1 class="section-title">
-                    Destaques da semana e do mes
+                    Destaques da semana e do mês
                 </h1>
 
                 <p class="hero-copy">
-                    O ranking considera apenas partidas finalizadas por usuarios logados e soma
-                    os pontos acumulados em cada periodo.
+                    O ranking considera apenas partidas finalizadas por
+                    usuários logados e soma os pontos acumulados em
+                    cada período.
                 </p>
 
                 <div class="ranking-meta">
@@ -313,19 +350,15 @@
                     </span>
 
                     <span class="chip chip-gold">
-                        Mes desde {{ inicio_mes|date:"d/m/Y" }}
+                        Mês desde {{ inicio_mes|date:"d/m/Y" }}
                     </span>
 
                     <span class="chip chip-blue">
-                        Atualizacao automatica a cada 5s
+                        Atualização automática a cada 5s
                     </span>
                 </div>
 
                 <div class="result-actions">
-                    <a href="{% url 'home' %}" class="btn btn-secondary">
-                        Voltar ao inicio
-                    </a>
-
                     {% if not request.user.is_authenticated %}
                         <a href="{% url 'login' %}" class="btn btn-ghost">
                             Entrar para competir
@@ -336,30 +369,22 @@
 
             <!-- RANKING SEMANAL -->
             <article class="history-card ranking-card">
-
                 <div class="history-header">
                     <span class="eyebrow">Semanal</span>
-
                     <h2 class="section-title">
                         Top {{ ranking_semanal|length }}
                     </h2>
                 </div>
 
                 <div class="ranking-list">
-
                     {% for item in ranking_semanal %}
-
                         <div class="ranking-item {% if request.user.is_authenticated and request.user.id == item.usuario_id %}is-you{% endif %}">
-
                             <div class="ranking-position">
                                 #{{ item.posicao }}
                             </div>
 
                             <div class="ranking-main">
-                                <strong>
-                                    {{ item.usuario__username }}
-                                </strong>
-
+                                <strong>{{ item.usuario__username }}</strong>
                                 <p>
                                     {{ item.partidas_jogadas }}
                                     partida{{ item.partidas_jogadas|pluralize }}
@@ -371,53 +396,39 @@
                             <div class="ranking-score">
                                 {{ item.total_pontos }} pts
                             </div>
-
                         </div>
-
                     {% empty %}
-
                         <div class="history-item">
                             <strong>
                                 Nenhuma partida finalizada nesta semana.
                             </strong>
-
                             <p>
-                                Assim que os usuarios concluirem partidas,
-                                o ranking semanal aparece aqui.
+                                Assim que os usuários concluírem
+                                partidas, o ranking semanal aparece aqui.
                             </p>
                         </div>
-
                     {% endfor %}
-
                 </div>
             </article>
 
             <!-- RANKING MENSAL -->
             <article class="history-card ranking-card">
-
                 <div class="history-header">
                     <span class="eyebrow">Mensal</span>
-
                     <h2 class="section-title">
                         Top {{ ranking_mensal|length }}
                     </h2>
                 </div>
 
                 <div class="ranking-list">
-
                     {% for item in ranking_mensal %}
-
                         <div class="ranking-item {% if request.user.is_authenticated and request.user.id == item.usuario_id %}is-you{% endif %}">
-
                             <div class="ranking-position">
                                 #{{ item.posicao }}
                             </div>
 
                             <div class="ranking-main">
-                                <strong>
-                                    {{ item.usuario__username }}
-                                </strong>
-
+                                <strong>{{ item.usuario__username }}</strong>
                                 <p>
                                     {{ item.partidas_jogadas }}
                                     partida{{ item.partidas_jogadas|pluralize }}
@@ -429,23 +440,18 @@
                             <div class="ranking-score">
                                 {{ item.total_pontos }} pts
                             </div>
-
                         </div>
-
                     {% empty %}
-
                         <div class="history-item">
                             <strong>
-                                Nenhuma partida finalizada neste mes.
+                                Nenhuma partida finalizada neste mês.
                             </strong>
-
                             <p>
-                                Complete partidas logado para entrar no ranking mensal.
+                                Complete partidas logado para entrar
+                                no ranking mensal.
                             </p>
                         </div>
-
                     {% endfor %}
-
                 </div>
             </article>
 
@@ -470,6 +476,8 @@
                 trigger.setAttribute("aria-expanded", "true");
                 panel.setAttribute("aria-hidden", "false");
                 backdrop.setAttribute("aria-hidden", "false");
+
+                dismiss.focus();
             }
 
             function fecharMenu() {
@@ -478,6 +486,8 @@
                 trigger.setAttribute("aria-expanded", "false");
                 panel.setAttribute("aria-hidden", "true");
                 backdrop.setAttribute("aria-hidden", "true");
+
+                trigger.focus();
             }
 
             trigger.addEventListener("click", abrirMenu);
@@ -491,7 +501,13 @@
             });
 
             panel.querySelectorAll("a").forEach(function (link) {
-                link.addEventListener("click", fecharMenu);
+                link.addEventListener("click", function () {
+                    document.body.classList.remove("qs-menu-open");
+
+                    trigger.setAttribute("aria-expanded", "false");
+                    panel.setAttribute("aria-hidden", "true");
+                    backdrop.setAttribute("aria-hidden", "true");
+                });
             });
         })();
     </script>

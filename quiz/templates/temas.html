@@ -1,7 +1,7 @@
 
 {% load static %}
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -31,6 +31,7 @@
             border-radius: 14px;
             background: var(--surface, #071630);
             cursor: pointer;
+            transition: opacity .2s ease, transform .2s ease, visibility .2s ease;
         }
 
         .qs-menu-trigger span {
@@ -39,6 +40,14 @@
             height: 2px;
             border-radius: 5px;
             background: var(--text, #f2f5ff);
+        }
+
+        /* ESCONDE O HAMBÚRGUER QUANDO O MENU ESTÁ ABERTO */
+        body.qs-menu-open .qs-menu-trigger {
+            opacity: 0 !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+            transform: scale(.8) !important;
         }
 
         .qs-menu-backdrop {
@@ -60,6 +69,7 @@
             flex-direction: column;
             width: min(320px, 85vw);
             height: 100vh;
+            height: 100dvh;
             padding: 25px 20px;
             border-right: 1px solid var(--border, #20395e);
             background: var(--surface, #071630);
@@ -176,17 +186,27 @@
             overflow: hidden;
         }
 
+        /* ESPAÇO PARA O HAMBÚRGUER */
+        .page-shell {
+            padding-top: 25px;
+        }
+
         @media (max-width: 600px) {
             .qs-menu-trigger {
                 top: 14px;
                 left: 12px;
+            }
+
+            .page-shell {
+                padding-top: 20px;
             }
         }
 
         @media (prefers-reduced-motion: reduce) {
             .qs-menu-panel,
             .qs-menu-backdrop,
-            .qs-menu-link {
+            .qs-menu-link,
+            .qs-menu-trigger {
                 transition: none;
             }
         }
@@ -293,10 +313,10 @@
         <section class="result-layout">
 
             <article class="result-card">
-                <span class="eyebrow">Personalizacao</span>
+                <span class="eyebrow">Personalização</span>
 
                 <h1 class="section-title">
-                    Escolha o tema da sua experiencia
+                    Escolha o tema da sua experiência
                 </h1>
 
                 <p class="hero-copy">
@@ -314,17 +334,12 @@
                 {% endif %}
 
                 <div class="result-actions">
-                    <a href="{% url 'home' %}" class="btn btn-secondary">
-                        Voltar ao inicio
-                    </a>
-
                     {% if not request.user.is_authenticated %}
                         <a href="{% url 'login' %}" class="btn btn-primary">
                             Entrar para ativar
                         </a>
                     {% endif %}
                 </div>
-
             </article>
 
             <!-- CATÁLOGO DE TEMAS -->
@@ -340,7 +355,7 @@
                             </span>
 
                             <span class="chip chip-blue">
-                                Disponivel
+                                Disponível
                             </span>
                         </div>
 
@@ -418,29 +433,45 @@
                 backdrop.setAttribute("aria-hidden", "false");
             }
 
-            function fecharMenu() {
+            function fecharMenu(devolverFoco = false) {
                 document.body.classList.remove("qs-menu-open");
 
                 trigger.setAttribute("aria-expanded", "false");
                 panel.setAttribute("aria-hidden", "true");
                 backdrop.setAttribute("aria-hidden", "true");
+
+                if (devolverFoco) {
+                    trigger.focus();
+                }
             }
 
             trigger.addEventListener("click", abrirMenu);
-            dismiss.addEventListener("click", fecharMenu);
-            backdrop.addEventListener("click", fecharMenu);
+
+            dismiss.addEventListener("click", () => {
+                fecharMenu(true);
+            });
+
+            backdrop.addEventListener("click", () => {
+                fecharMenu(true);
+            });
 
             document.addEventListener("keydown", function (event) {
-                if (event.key === "Escape") {
-                    fecharMenu();
+                if (
+                    event.key === "Escape" &&
+                    document.body.classList.contains("qs-menu-open")
+                ) {
+                    fecharMenu(true);
                 }
             });
 
             panel.querySelectorAll("a").forEach(function (link) {
-                link.addEventListener("click", fecharMenu);
+                link.addEventListener("click", function () {
+                    fecharMenu(false);
+                });
             });
         })();
     </script>
 
 </body>
 </html>
+nte não tinha também cheio tem que ser o que seja Png ele se commuda de a própria página por exemplo aqui

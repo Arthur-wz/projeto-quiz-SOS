@@ -1,7 +1,7 @@
 
 {% load static %}
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,17 +15,312 @@
             {{ tema_css_inline|safe }}
         </style>
     {% endif %}
+
+    <style>
+        /* =========================
+           MENU HAMBÚRGUER
+        ========================= */
+
+        .qs-menu-trigger {
+            position: fixed !important;
+            top: 18px !important;
+            left: 18px !important;
+            right: auto !important;
+            z-index: 1203 !important;
+
+            width: 46px;
+            height: 46px;
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+
+            padding: 0;
+            border: 1px solid rgba(255,255,255,.14);
+            border-radius: 13px;
+
+            background: #10182d;
+            box-shadow: 0 8px 24px rgba(0,0,0,.28);
+
+            cursor: pointer;
+
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+
+            transition:
+                opacity .2s ease,
+                visibility .2s ease,
+                transform .2s ease;
+        }
+
+        .qs-menu-trigger span {
+            display: block;
+            width: 19px;
+            height: 2px;
+            border-radius: 2px;
+            background: #fff;
+
+            transition:
+                transform .2s ease,
+                opacity .2s ease;
+        }
+
+        /* ESCONDE O HAMBÚRGUER QUANDO O MENU ABRE */
+        body.qs-menu-open .qs-menu-trigger {
+            opacity: 0 !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
+
+        body.qs-menu-open .qs-menu-trigger span:nth-child(1) {
+            transform: translateY(7px) rotate(45deg);
+        }
+
+        body.qs-menu-open .qs-menu-trigger span:nth-child(2) {
+            opacity: 0;
+        }
+
+        body.qs-menu-open .qs-menu-trigger span:nth-child(3) {
+            transform: translateY(-7px) rotate(-45deg);
+        }
+
+        /* FUNDO ESCURO */
+        .qs-menu-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 1201;
+
+            background: rgba(0,0,0,.62);
+
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+
+            transition:
+                opacity .25s ease,
+                visibility .25s ease;
+        }
+
+        /* PAINEL LATERAL */
+        .qs-menu-panel {
+            position: fixed !important;
+            top: 0 !important;
+            bottom: 0 !important;
+            left: 0 !important;
+            right: auto !important;
+
+            z-index: 1202;
+
+            width: min(310px, 86vw);
+            height: 100dvh;
+            max-height: 100dvh;
+
+            box-sizing: border-box;
+            padding: 24px 20px;
+
+            background: #0b1224;
+            color: #fff;
+
+            border-right: 1px solid rgba(255,255,255,.1);
+
+            display: flex;
+            flex-direction: column;
+
+            overflow-y: auto;
+
+            transform: translateX(-105%);
+            visibility: hidden;
+
+            transition:
+                transform .25s ease,
+                visibility .25s ease;
+
+            box-shadow: 16px 0 40px rgba(0,0,0,.3);
+        }
+
+        /* MENU ABERTO */
+        body.qs-menu-open .qs-menu-backdrop {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        body.qs-menu-open .qs-menu-panel {
+            transform: translateX(0);
+            visibility: visible;
+        }
+
+        body.qs-menu-open {
+            overflow: hidden;
+        }
+
+        /* CABEÇALHO */
+        .qs-menu-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .qs-menu-brand {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .qs-menu-brand strong {
+            color: #fff;
+            font-size: 21px;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        .qs-menu-brand span {
+            color: #8d9bb8;
+            font-size: 12px;
+        }
+
+        /* BOTÃO FECHAR */
+        .qs-menu-dismiss {
+            width: 36px;
+            height: 36px;
+
+            border: 0;
+            border-radius: 10px;
+
+            background: rgba(255,255,255,.09);
+            color: #fff;
+
+            font-size: 27px;
+            line-height: 1;
+
+            cursor: pointer;
+        }
+
+        /* CONTA */
+        .qs-menu-account {
+            margin: 28px 0 20px;
+            padding: 16px;
+
+            border-radius: 14px;
+            background: rgba(255,255,255,.06);
+
+            color: #dce5f7;
+            font-size: 14px;
+
+            overflow-wrap: anywhere;
+        }
+
+        /* NAVEGAÇÃO */
+        .qs-menu-navigation {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .qs-menu-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            padding: 12px 13px;
+
+            border-radius: 11px;
+
+            color: #dce5f7;
+            text-decoration: none;
+
+            font-size: 14px;
+            font-weight: 600;
+
+            transition:
+                background .18s ease,
+                color .18s ease;
+        }
+
+        .qs-menu-icon {
+            width: 20px;
+            text-align: center;
+
+            color: #6bdcff;
+            font-size: 18px;
+        }
+
+        .qs-menu-link:hover {
+            background: rgba(72,215,255,.13);
+            color: #fff;
+        }
+
+        /* SAIR DA CONTA */
+        .qs-menu-footer {
+            margin-top: auto;
+            padding-top: 24px;
+        }
+
+        .qs-menu-logout {
+            width: 100%;
+            padding: 12px;
+
+            border: 1px solid rgba(255,255,255,.13);
+            border-radius: 11px;
+
+            background: rgba(255,255,255,.06);
+            color: #ffb4b4;
+
+            font: inherit;
+            font-weight: 700;
+
+            cursor: pointer;
+        }
+
+        /* ACESSIBILIDADE */
+        .qs-menu-trigger:focus-visible,
+        .qs-menu-dismiss:focus-visible,
+        .qs-menu-link:focus-visible {
+            outline: 2px solid #48d7ff;
+            outline-offset: 3px;
+        }
+
+        /* CELULAR */
+        @media (max-width: 600px) {
+            .qs-menu-trigger {
+                top: 12px !important;
+                left: 12px !important;
+                right: auto !important;
+
+                width: 42px;
+                height: 42px;
+            }
+
+            .page-shell {
+                padding-top: 68px;
+            }
+        }
+
+        /* MOVIMENTAÇÃO REDUZIDA */
+        @media (prefers-reduced-motion: reduce) {
+            .qs-menu-trigger span,
+            .qs-menu-backdrop,
+            .qs-menu-panel {
+                transition: none;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-    <!-- MENU HAMBÚRGUER -->
+    <!-- FUNDO DO MENU -->
     <div
         class="qs-menu-backdrop"
         id="qsMenuBackdrop"
         aria-hidden="true"
     ></div>
 
+    <!-- BOTÃO HAMBÚRGUER -->
     <button
         class="qs-menu-trigger"
         id="qsMenuTrigger"
@@ -39,12 +334,16 @@
         <span></span>
     </button>
 
+    <!-- MENU LATERAL -->
     <aside
         class="qs-menu-panel"
         id="qsMenuPanel"
         aria-hidden="true"
+        tabindex="-1"
     >
+
         <div class="qs-menu-heading">
+
             <div class="qs-menu-brand">
                 <strong>Quiz SOS</strong>
                 <span>Menu de navegação</span>
@@ -58,89 +357,81 @@
             >
                 &times;
             </button>
+
         </div>
 
+        <!-- CONTA -->
         <div class="qs-menu-account">
+
             {% if user.is_authenticated %}
-                <span>Olá, {{ user.username }}</span>
+
+                <span>
+                    Olá, {{ user.username }}
+                </span>
+
             {% else %}
-                <span>Bem-vindo ao Quiz SOS</span>
+
+                <span>
+                    Bem-vindo ao Quiz SOS
+                </span>
+
             {% endif %}
+
         </div>
 
+        <!-- LINKS -->
         <nav class="qs-menu-navigation">
 
-            <a
-                class="qs-menu-link"
-                href="{% url 'home' %}"
-            >
+            <a class="qs-menu-link" href="{% url 'home' %}">
                 <span class="qs-menu-icon">⌂</span>
                 <span>Início</span>
             </a>
 
             {% if user.is_authenticated %}
 
-                <a
-                    class="qs-menu-link"
-                    href="{% url 'perfil' %}"
-                >
+                <a class="qs-menu-link" href="{% url 'perfil' %}">
                     <span class="qs-menu-icon">●</span>
                     <span>Meu perfil</span>
                 </a>
 
             {% else %}
 
-                <a
-                    class="qs-menu-link"
-                    href="{% url 'login' %}"
-                >
+                <a class="qs-menu-link" href="{% url 'login' %}">
                     <span class="qs-menu-icon">●</span>
                     <span>Entrar</span>
                 </a>
 
-                <a
-                    class="qs-menu-link"
-                    href="{% url 'criar_usuario' %}"
-                >
+                <a class="qs-menu-link" href="{% url 'criar_usuario' %}">
                     <span class="qs-menu-icon">＋</span>
                     <span>Criar conta</span>
                 </a>
 
             {% endif %}
 
-            <a
-                class="qs-menu-link"
-                href="{% url 'ranking' %}"
-            >
+            <a class="qs-menu-link" href="{% url 'ranking' %}">
                 <span class="qs-menu-icon">♛</span>
                 <span>Ranking</span>
             </a>
 
-            <a
-                class="qs-menu-link"
-                href="{% url 'kahoot_inicio' %}"
-            >
+            <a class="qs-menu-link" href="{% url 'kahoot_inicio' %}">
                 <span class="qs-menu-icon">▣</span>
                 <span>Kahoot</span>
             </a>
 
-            <a
-                class="qs-menu-link"
-                href="{% url 'temas' %}"
-            >
+            <a class="qs-menu-link" href="{% url 'temas' %}">
                 <span class="qs-menu-icon">◐</span>
                 <span>Temas</span>
             </a>
 
         </nav>
 
+        <!-- SAIR -->
         {% if user.is_authenticated %}
 
             <div class="qs-menu-footer">
-                <form
-                    method="post"
-                    action="{% url 'logout' %}"
-                >
+
+                <form method="post" action="{% url 'logout' %}">
+
                     {% csrf_token %}
 
                     <button
@@ -149,7 +440,9 @@
                     >
                         Sair da conta
                     </button>
+
                 </form>
+
             </div>
 
         {% endif %}
@@ -177,6 +470,7 @@
                     a usar essas perguntas no lugar do banco geral.
                 </p>
 
+                <!-- MENSAGENS DO DJANGO -->
                 {% if messages %}
 
                     <div class="alerts">
@@ -193,6 +487,7 @@
 
                 {% endif %}
 
+                <!-- FORMULÁRIO DE CADASTRO -->
                 <form
                     method="post"
                     action="{% url 'criar_pergunta_personalizada_kahoot' sala.codigo %}"
@@ -294,6 +589,7 @@
                         >
                     </label>
 
+                    <!-- AÇÕES -->
                     <div class="hero-actions">
 
                         <button
@@ -406,9 +702,11 @@
 
     </main>
 
-    <!-- FUNCIONAMENTO DO MENU -->
+    <!-- JAVASCRIPT DO MENU -->
     <script>
         (() => {
+            "use strict";
+
             const trigger = document.getElementById("qsMenuTrigger");
             const panel = document.getElementById("qsMenuPanel");
             const backdrop = document.getElementById("qsMenuBackdrop");
@@ -422,31 +720,67 @@
                 document.body.classList.add("qs-menu-open");
 
                 trigger.setAttribute("aria-expanded", "true");
+                trigger.setAttribute("aria-label", "Fechar menu");
+
                 panel.setAttribute("aria-hidden", "false");
                 backdrop.setAttribute("aria-hidden", "false");
+
+                dismiss.focus();
             }
 
-            function fecharMenu() {
+            function fecharMenu(devolverFoco = true) {
                 document.body.classList.remove("qs-menu-open");
 
                 trigger.setAttribute("aria-expanded", "false");
+                trigger.setAttribute("aria-label", "Abrir menu");
+
                 panel.setAttribute("aria-hidden", "true");
                 backdrop.setAttribute("aria-hidden", "true");
+
+                if (devolverFoco) {
+                    trigger.focus();
+                }
             }
 
-            trigger.addEventListener("click", abrirMenu);
-            dismiss.addEventListener("click", fecharMenu);
-            backdrop.addEventListener("click", fecharMenu);
+            /* ABRIR E FECHAR PELO HAMBÚRGUER */
+            trigger.addEventListener("click", function () {
+                const menuAberto =
+                    trigger.getAttribute("aria-expanded") === "true";
 
-            document.addEventListener("keydown", (event) => {
-                if (event.key === "Escape") {
+                if (menuAberto) {
+                    fecharMenu(false);
+                } else {
+                    abrirMenu();
+                }
+            });
+
+            /* FECHAR PELO X */
+            dismiss.addEventListener("click", function () {
+                fecharMenu();
+            });
+
+            /* FECHAR CLICANDO NO FUNDO */
+            backdrop.addEventListener("click", function () {
+                fecharMenu();
+            });
+
+            /* FECHAR COM ESC */
+            document.addEventListener("keydown", function (event) {
+                if (
+                    event.key === "Escape" &&
+                    trigger.getAttribute("aria-expanded") === "true"
+                ) {
                     fecharMenu();
                 }
             });
 
-            panel.querySelectorAll("a").forEach((link) => {
-                link.addEventListener("click", fecharMenu);
+            /* FECHAR AO CLICAR EM UM LINK */
+            panel.querySelectorAll("a").forEach(function (link) {
+                link.addEventListener("click", function () {
+                    fecharMenu(false);
+                });
             });
+
         })();
     </script>
 

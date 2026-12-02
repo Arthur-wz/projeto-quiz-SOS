@@ -1,16 +1,18 @@
-
 {% load static %}
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Resultado final | Quiz SOS</title>
 
     <link rel="stylesheet" href="{% static 'css/quiz.css' %}">
 
     {% if tema_css_inline %}
-        <style>{{ tema_css_inline|safe }}</style>
+        <style>
+            {{ tema_css_inline|safe }}
+        </style>
     {% endif %}
 
     <style>
@@ -31,6 +33,8 @@
             border-radius: 14px;
             background: var(--surface, #071630);
             cursor: pointer;
+            box-shadow: 0 5px 20px #0003;
+            transition: opacity .2s ease, transform .2s ease, visibility .2s ease;
         }
 
         .qs-menu-trigger span {
@@ -39,6 +43,14 @@
             height: 2px;
             border-radius: 5px;
             background: var(--text, #f2f5ff);
+        }
+
+        /* ESCONDE O HAMBÚRGUER QUANDO O MENU ESTÁ ABERTO */
+        body.qs-menu-open .qs-menu-trigger {
+            opacity: 0 !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+            transform: scale(.8) !important;
         }
 
         .qs-menu-backdrop {
@@ -60,6 +72,7 @@
             flex-direction: column;
             width: min(320px, 85vw);
             height: 100vh;
+            height: 100dvh;
             padding: 25px 20px;
             border-right: 1px solid var(--border, #20395e);
             background: var(--surface, #071630);
@@ -176,14 +189,24 @@
             overflow: hidden;
         }
 
+        /* ESPAÇO PARA O HAMBÚRGUER */
+        .page-shell {
+            padding-top: 25px;
+        }
+
         @media (max-width: 600px) {
             .qs-menu-trigger {
                 top: 14px;
                 left: 12px;
             }
+
+            .page-shell {
+                padding-top: 20px;
+            }
         }
 
         @media (prefers-reduced-motion: reduce) {
+            .qs-menu-trigger,
             .qs-menu-panel,
             .qs-menu-backdrop,
             .qs-menu-link {
@@ -245,7 +268,6 @@
         </div>
 
         <nav class="qs-menu-navigation">
-
             <a class="qs-menu-link" href="{% url 'home' %}">
                 <span class="qs-menu-icon">⌂</span>
                 <span>Início</span>
@@ -255,6 +277,16 @@
                 <a class="qs-menu-link" href="{% url 'perfil' %}">
                     <span class="qs-menu-icon">◉</span>
                     <span>Meu perfil</span>
+                </a>
+            {% else %}
+                <a class="qs-menu-link" href="{% url 'login' %}">
+                    <span class="qs-menu-icon">●</span>
+                    <span>Entrar</span>
+                </a>
+
+                <a class="qs-menu-link" href="{% url 'criar_usuario' %}">
+                    <span class="qs-menu-icon">＋</span>
+                    <span>Criar conta</span>
                 </a>
             {% endif %}
 
@@ -272,14 +304,12 @@
                 <span class="qs-menu-icon">◐</span>
                 <span>Temas</span>
             </a>
-
         </nav>
 
         {% if request.user.is_authenticated %}
             <div class="qs-menu-footer">
                 <form method="post" action="{% url 'logout' %}">
                     {% csrf_token %}
-
                     <button class="qs-menu-logout" type="submit">
                         Sair da conta
                     </button>
@@ -293,7 +323,9 @@
         <section class="result-layout">
 
             <article class="result-card">
-                <span class="eyebrow">Partida encerrada</span>
+                <span class="eyebrow">
+                    Partida encerrada
+                </span>
 
                 <h1 class="section-title">
                     Seu desempenho final
@@ -309,12 +341,13 @@
                 <div class="score-ring">
                     <div class="score-content">
                         <strong>{{ pontuacao }}</strong>
-                        <span>de {{ pontuacao_maxima }} pontos</span>
+                        <span>
+                            de {{ pontuacao_maxima }} pontos
+                        </span>
                     </div>
                 </div>
 
                 <div class="summary-grid">
-
                     <article class="status-card">
                         <span class="status-label">Acertos</span>
                         <span class="status-value">{{ acertos }}</span>
@@ -331,7 +364,7 @@
                             {% if pulo_usado %}
                                 Usado
                             {% else %}
-                                Disponivel
+                                Disponível
                             {% endif %}
                         </span>
                     </article>
@@ -342,35 +375,26 @@
                             {% if eliminar_usado %}
                                 Usado
                             {% else %}
-                                Disponivel
+                                Disponível
                             {% endif %}
                         </span>
                     </article>
-
                 </div>
 
                 <div class="result-actions">
-
                     <form method="post" action="{% url 'iniciar_partida' %}">
                         {% csrf_token %}
-
                         <button type="submit" class="btn btn-primary">
                             Jogar novamente
                         </button>
                     </form>
-
-                    <a href="{% url 'home' %}" class="btn btn-secondary">
-                        Voltar ao inicio
-                    </a>
-
                 </div>
             </article>
 
             <!-- HISTÓRICO DA PARTIDA -->
             <article class="history-card">
-
                 <div class="history-header">
-                    <span class="eyebrow">Historico da partida</span>
+                    <span class="eyebrow">Histórico da partida</span>
 
                     <h2 class="section-title">
                         Resumo das {{ total_perguntas }} perguntas
@@ -378,20 +402,22 @@
                 </div>
 
                 <div class="history-list">
-
                     {% for item in historico %}
-
                         <div class="history-item {% if item.acertou %}is-correct{% else %}is-wrong{% endif %}">
-
                             <strong>
-                                {{ item.numero }}. {{ item.pergunta }}
+                                {{ item.numero }}.
+                                {{ item.pergunta }}
                             </strong>
 
                             <p>
-                                {{ item.materia }} |
-                                {{ item.serie }} |
-                                marcou {{ item.resposta_marcada }} |
-                                correta {{ item.resposta_correta }} |
+                                {{ item.materia }}
+                                |
+                                {{ item.serie }}
+                                |
+                                marcou {{ item.resposta_marcada }}
+                                |
+                                correta {{ item.resposta_correta }}
+                                |
 
                                 {% if item.acertou %}
                                     acertou
@@ -406,23 +432,16 @@
                                     | ajuda: {{ item.ajudas|join:", " }}
                                 {% endif %}
                             </p>
-
                         </div>
-
                     {% empty %}
-
                         <div class="history-item">
-                            <strong>
-                                Nenhuma resposta registrada.
-                            </strong>
-
+                            <strong>Nenhuma resposta registrada.</strong>
                             <p>
-                                Finalize uma partida para ver o historico completo aqui.
+                                Finalize uma partida para ver
+                                o histórico completo aqui.
                             </p>
                         </div>
-
                     {% endfor %}
-
                 </div>
             </article>
 
@@ -447,6 +466,8 @@
                 trigger.setAttribute("aria-expanded", "true");
                 panel.setAttribute("aria-hidden", "false");
                 backdrop.setAttribute("aria-hidden", "false");
+
+                dismiss.focus();
             }
 
             function fecharMenu() {
@@ -455,6 +476,8 @@
                 trigger.setAttribute("aria-expanded", "false");
                 panel.setAttribute("aria-hidden", "true");
                 backdrop.setAttribute("aria-hidden", "true");
+
+                trigger.focus();
             }
 
             trigger.addEventListener("click", abrirMenu);
@@ -462,13 +485,22 @@
             backdrop.addEventListener("click", fecharMenu);
 
             document.addEventListener("keydown", function (event) {
-                if (event.key === "Escape") {
+                if (
+                    event.key === "Escape" &&
+                    document.body.classList.contains("qs-menu-open")
+                ) {
                     fecharMenu();
                 }
             });
 
             panel.querySelectorAll("a").forEach(function (link) {
-                link.addEventListener("click", fecharMenu);
+                link.addEventListener("click", function () {
+                    document.body.classList.remove("qs-menu-open");
+
+                    trigger.setAttribute("aria-expanded", "false");
+                    panel.setAttribute("aria-hidden", "true");
+                    backdrop.setAttribute("aria-hidden", "true");
+                });
             });
         })();
     </script>

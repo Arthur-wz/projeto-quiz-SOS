@@ -1,1800 +1,1259 @@
+
 {% load static %}
-
-
-
 <!DOCTYPE html>
-
 <html lang="pt-BR">
-
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <meta name="description" content="Quiz SOS - Plataforma educacional gamificada">
-
-
 
     <title>Quiz SOS | Jogo</title>
 
-
-
     <link rel="stylesheet" href="{% static 'css/quiz.css' %}">
 
-
-
     {% if tema_css_inline %}
-
     <style>
-
         {{ tema_css_inline|safe }}
-
     </style>
-
     {% endif %}
 
-
-
     <style>
-
-        /* CABEÇALHO */
+        /* =====================================================
+           CABEÇALHO
+           ===================================================== */
 
         .game-header {
-
             position: relative;
-
             display: flex;
-
             align-items: center;
-
             min-height: 95px;
-
             margin-bottom: 0;
-
         }
-
-
 
         .btn-voltar {
-
             position: relative;
-
             z-index: 2;
-
             top: 12px;
-
             padding: 6px 11px;
-
             font-size: .78rem;
-
             font-weight: 600;
-
             white-space: nowrap;
-
         }
-
-
 
         .game-logo-gif {
-
             position: absolute;
-
             top: 50%;
-
             left: 50%;
-
             width: 160px;
-
             height: auto;
-
             display: block;
-
             transform: translate(-50%, -50%);
-
             pointer-events: none;
-
             user-select: none;
-
         }
 
+        /* =====================================================
+           MENU HAMBÚRGUER PADRONIZADO
+           ===================================================== */
 
+        :root {
+            --qs-menu-top: 22px;
+            --qs-menu-left: 22px;
+            --qs-menu-width: 310px;
+            --qs-menu-bg: #080d20;
+            --qs-menu-border: rgba(139, 111, 255, 0.25);
+            --qs-menu-accent: #8055ff;
+            --qs-menu-text: #f5f6ff;
+            --qs-menu-muted: #a5aecb;
+        }
 
-        /* MENU HAMBÚRGUER */
-
-        .hamburger-menu {
-            position: relative;
-            z-index: 10001;
-            margin-left: auto;
+        .qs-menu-trigger {
+            position: fixed;
+            top: var(--qs-menu-top);
+            left: var(--qs-menu-left);
+            z-index: 1202;
+            width: 48px;
+            height: 48px;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
-            flex: 0 0 30px;
-            width: 30px;
-            height: 21px;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
             padding: 0;
-            border: 0;
-            background: transparent;
+            border: 1px solid rgba(160, 139, 255, 0.38);
+            border-radius: 14px;
+            background: rgba(8, 13, 32, 0.90);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
             cursor: pointer;
-            pointer-events: auto;
-            touch-action: manipulation;
+            transition:
+                background .2s ease,
+                border-color .2s ease,
+                transform .2s ease,
+                opacity .2s ease,
+                visibility .2s ease;
         }
 
-        .hamburger-menu span {
+        .qs-menu-trigger:hover {
+            background: #171333;
+            border-color: var(--qs-menu-accent);
+            transform: translateY(-1px);
+        }
+
+        .qs-menu-trigger:focus-visible,
+        .qs-menu-dismiss:focus-visible,
+        .qs-menu-link:focus-visible {
+            outline: 2px solid #b9a6ff;
+            outline-offset: 3px;
+        }
+
+        .qs-menu-trigger span {
             display: block;
-            width: 100%;
-            height: 3px;
-            background: #fff;
-            border-radius: 3px;
-            transition: transform .3s ease, opacity .3s ease;
+            width: 20px;
+            height: 2px;
+            border-radius: 99px;
+            background: #ffffff;
+            transition: transform .22s ease, opacity .18s ease;
         }
 
-        .hamburger-menu.active span:nth-child(1) {
-            transform: translateY(9px) rotate(45deg);
+        .qs-menu-trigger.is-active span:nth-child(1) {
+            transform: translateY(7px) rotate(45deg);
         }
 
-        .hamburger-menu.active span:nth-child(2) {
+        .qs-menu-trigger.is-active span:nth-child(2) {
             opacity: 0;
         }
 
-        .hamburger-menu.active span:nth-child(3) {
-            transform: translateY(-9px) rotate(-45deg);
+        .qs-menu-trigger.is-active span:nth-child(3) {
+            transform: translateY(-7px) rotate(-45deg);
         }
 
-        .side-menu {
+        /* CORREÇÃO: ESCONDE O HAMBÚRGUER COM O MENU ABERTO */
+
+        body.qs-menu-locked .qs-menu-trigger {
+            opacity: 0 !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+            transform: scale(0.8) !important;
+        }
+
+        .qs-menu-backdrop {
             position: fixed;
-            top: 0;
-            right: 0;
-            width: 280px;
-            max-width: 85vw;
-            height: 100vh;
-            height: 100dvh;
-            box-sizing: border-box;
-            padding: 110px 24px 24px;
-            background: linear-gradient(145deg, #071226, #040b18);
-            border-left: 1px solid rgba(255, 255, 255, .14);
-            box-shadow: -10px 0 30px rgba(0, 0, 0, .5);
-            z-index: 10000;
-            overflow-y: auto;
+            inset: 0;
+            z-index: 1200;
+            background: rgba(0, 0, 0, .62);
+            opacity: 0;
             visibility: hidden;
             pointer-events: none;
-            transform: translateX(100%);
-            transition: transform .3s ease, visibility .3s ease;
+            transition: opacity .25s ease, visibility .25s ease;
         }
 
-        .side-menu.open {
+        .qs-menu-backdrop.is-visible {
+            opacity: 1;
             visibility: visible;
             pointer-events: auto;
-            transform: translateX(0);
         }
 
-        .side-menu ul {
-
-            list-style: none;
-
-            padding: 0;
-
-            margin: 0;
-
+        .qs-menu-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1201;
+            width: min(var(--qs-menu-width), calc(100vw - 42px));
+            height: 100vh;
+            height: 100dvh;
             display: flex;
-
             flex-direction: column;
+            box-sizing: border-box;
+            padding: 24px 18px 20px;
+            overflow-y: auto;
+            color: var(--qs-menu-text);
+            background:
+                radial-gradient(
+                    circle at 0% 0%,
+                    rgba(111, 69, 255, .19),
+                    transparent 38%
+                ),
+                var(--qs-menu-bg);
+            border-right: 1px solid var(--qs-menu-border);
+            box-shadow: 18px 0 55px rgba(0, 0, 0, .38);
+            transform: translateX(-105%);
+            visibility: hidden;
+            transition: transform .28s ease, visibility .28s ease;
+        }
 
+        .qs-menu-panel.is-open {
+            transform: translateX(0);
+            visibility: visible;
+        }
+
+        .qs-menu-heading {
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
             gap: 12px;
-
+            padding-bottom: 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, .09);
         }
 
-
-
-        .side-menu li a {
-
-            display: block;
-
-            padding: 12px 0;
-
-            color: #fff;
-
+        .qs-menu-brand {
+            color: #ffffff;
+            font-size: 1.12rem;
+            font-weight: 900;
+            letter-spacing: 1.5px;
             text-decoration: none;
-
-            font-size: 1.05rem;
-
-            font-weight: 700;
-
-            border-bottom: 1px solid rgba(255,255,255,.08);
-
-            transition: color .2s ease;
-
         }
 
-
-
-        .side-menu li a:hover {
-
-            color: #ffbb24;
-
+        .qs-menu-brand strong {
+            color: #a78bff;
         }
 
+        .qs-menu-dismiss {
+            width: 38px;
+            height: 38px;
+            border: 1px solid rgba(255, 255, 255, .12);
+            border-radius: 11px;
+            background: rgba(255, 255, 255, .06);
+            color: #ffffff;
+            font-size: 1.7rem;
+            line-height: 1;
+            cursor: pointer;
+        }
 
+        .qs-menu-account {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin: 20px 0 18px;
+            padding: 14px;
+            border: 1px solid rgba(128, 85, 255, .24);
+            border-radius: 13px;
+            background: rgba(128, 85, 255, .09);
+            overflow-wrap: anywhere;
+        }
 
-        /* PERGUNTA */
+        .qs-menu-account-label {
+            color: var(--qs-menu-muted);
+            font-size: .65rem;
+            font-weight: 800;
+            letter-spacing: 1.1px;
+        }
+
+        .qs-menu-account strong {
+            color: #ffffff;
+            font-size: .95rem;
+        }
+
+        .qs-menu-navigation {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .qs-menu-link {
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            box-sizing: border-box;
+            padding: 10px 13px;
+            border: 1px solid transparent;
+            border-radius: 11px;
+            color: #e8eaff;
+            font-size: .91rem;
+            font-weight: 650;
+            text-decoration: none;
+            transition:
+                background .18s ease,
+                border-color .18s ease,
+                color .18s ease;
+        }
+
+        .qs-menu-link:hover {
+            color: #ffffff;
+            border-color: rgba(128, 85, 255, .28);
+            background: rgba(128, 85, 255, .14);
+        }
+
+        .qs-menu-icon {
+            width: 23px;
+            flex: 0 0 23px;
+            color: #ad96ff;
+            font-size: 1.2rem;
+            text-align: center;
+        }
+
+        .qs-menu-footer {
+            margin-top: auto;
+            padding-top: 18px;
+        }
+
+        body.qs-menu-locked {
+            overflow: hidden;
+        }
+
+        /* =====================================================
+           PERGUNTA
+           ===================================================== */
 
         .question-text {
-
             overflow-wrap: break-word;
-
             line-height: 1.35;
-
         }
-
-
 
         /* BOTÕES DESABILITADOS */
 
         .option-button:disabled,
-
         .help-button:disabled {
-
             cursor: not-allowed;
-
         }
-
-
 
         /* TRANSIÇÕES DAS ALTERNATIVAS */
 
         .option-button {
-
             transition:
-
                 background .25s ease,
-
                 border-color .25s ease,
-
                 transform .2s ease,
-
                 box-shadow .25s ease,
-
                 opacity .25s ease;
-
         }
-
-
 
         /* RESPOSTA CORRETA */
 
         .option-button.correct-answer {
-
             background: linear-gradient(
-
                 135deg,
-
-                rgba(34,197,94,.95),
-
-                rgba(21,128,61,.95)
-
+                rgba(34, 197, 94, .95),
+                rgba(21, 128, 61, .95)
             ) !important;
-
             border-color: #00b140 !important;
-
             color: #fff !important;
-
             box-shadow:
-
-                0 0 0 2px rgba(74,222,128,.15),
-
-                0 0 28px rgba(34,197,94,.45);
-
+                0 0 0 2px rgba(74, 222, 128, .15),
+                0 0 28px rgba(34, 197, 94, .45);
             opacity: 1 !important;
-
             transform: scale(1.02);
-
         }
-
-
 
         .option-button.correct-answer .option-letter {
-
             background: #fff !important;
-
             color: #00b140 !important;
-
         }
-
-
 
         /* RESPOSTA ERRADA */
 
         .option-button.wrong-answer {
-
             background: linear-gradient(
-
                 135deg,
-
-                rgba(239,68,68,.95),
-
-                rgba(153,27,27,.95)
-
+                rgba(239, 68, 68, .95),
+                rgba(153, 27, 27, .95)
             ) !important;
-
             border-color: #f87171 !important;
-
             color: #fff !important;
-
             box-shadow:
-
-                0 0 0 2px rgba(248,113,113,.15),
-
-                0 0 28px rgba(239,68,68,.35);
-
+                0 0 0 2px rgba(248, 113, 113, .15),
+                0 0 28px rgba(239, 68, 68, .35);
             opacity: 1 !important;
-
         }
-
-
 
         .option-button.wrong-answer .option-letter {
-
             background: #fff !important;
-
             color: #950606 !important;
-
         }
-
-
 
         .option-button.answer-disabled {
-
             opacity: .4;
-
         }
-
-
 
         /* FEEDBACK */
 
         .answer-feedback {
-
             display: none;
-
             margin-top: 18px;
-
             padding: 14px 16px;
-
             border-radius: 14px;
-
             text-align: center;
-
             animation: feedbackEnter .25s ease;
-
         }
-
-
 
         .answer-feedback.show {
-
             display: block;
-
         }
-
-
 
         .answer-feedback.correct {
-
-            background: rgba(34,197,94,.12);
-
-            border: 1px solid rgba(74,222,128,.45);
-
+            background: rgba(34, 197, 94, .12);
+            border: 1px solid rgba(74, 222, 128, .45);
         }
-
-
 
         .answer-feedback.wrong {
-
-            background: rgba(239,68,68,.12);
-
-            border: 1px solid rgba(248,113,113,.45);
-
+            background: rgba(239, 68, 68, .12);
+            border: 1px solid rgba(248, 113, 113, .45);
         }
-
-
 
         .feedback-description {
-
             margin: 0;
-
-            color: rgba(255,255,255,.92);
-
+            color: rgba(255, 255, 255, .92);
             font-size: .98rem;
-
             font-weight: 700;
-
             line-height: 1.45;
-
         }
-
-
 
         .next-question-timer {
-
             margin: 8px 0 0;
-
-            color: rgba(255,255,255,.68);
-
+            color: rgba(255, 255, 255, .68);
             font-size: .84rem;
-
         }
-
-
 
         .next-question-timer strong {
-
             color: #fff;
-
         }
-
-
 
         .timer-progress {
-
             position: relative;
-
             width: 100%;
-
             max-width: 360px;
-
             height: 4px;
-
             margin: 10px auto 0;
-
             overflow: hidden;
-
             border-radius: 999px;
-
-            background: rgba(255,255,255,.14);
-
+            background: rgba(255, 255, 255, .14);
         }
-
-
 
         .timer-progress span {
-
             display: block;
-
             width: 100%;
-
             height: 100%;
-
             background: #fff;
-
             transform-origin: left center;
-
         }
-
-
 
         .answer-feedback.show .timer-progress span {
-
             animation: countdownBar 3s linear forwards;
-
         }
-
-
 
         /* MODAL DAS AJUDAS */
 
         .help-confirm-overlay {
-
             position: fixed;
-
             inset: 0;
-
             z-index: 9999;
-
             display: none;
-
             align-items: center;
-
             justify-content: center;
-
             padding: 20px;
-
-            background: rgba(0,0,0,.62);
-
+            background: rgba(0, 0, 0, .62);
             backdrop-filter: blur(6px);
-
         }
-
-
 
         .help-confirm-overlay.show {
-
             display: flex;
-
             animation: overlayFade .2s ease;
-
         }
-
-
 
         .help-confirm-box {
-
             width: 100%;
-
             max-width: 390px;
-
             padding: 26px;
-
-            border: 1px solid rgba(255,255,255,.14);
-
+            border: 1px solid rgba(255, 255, 255, .14);
             border-radius: 20px;
-
             background: linear-gradient(145deg, #071226, #040b18);
-
             box-shadow:
-
-                0 25px 70px rgba(0,0,0,.55),
-
-                0 0 35px rgba(255,187,36,.08);
-
+                0 25px 70px rgba(0, 0, 0, .55),
+                0 0 35px rgba(255, 187, 36, .08);
             text-align: center;
-
             animation: modalEnter .25s ease;
-
         }
-
-
 
         .help-confirm-icon {
-
             display: flex;
-
             align-items: center;
-
             justify-content: center;
-
             width: 54px;
-
             height: 54px;
-
             margin: 0 auto 15px;
-
             border-radius: 50%;
-
-            background: rgba(255,187,36,.12);
-
+            background: rgba(255, 187, 36, .12);
             color: #ffbb24;
-
             font-size: 1.7rem;
-
             font-weight: 900;
-
         }
-
-
 
         .help-confirm-title {
-
             margin: 0 0 10px;
-
             color: #fff;
-
             font-size: 1.25rem;
-
             font-weight: 800;
-
         }
-
-
 
         .help-confirm-text {
-
             margin: 0;
-
-            color: rgba(255,255,255,.72);
-
+            color: rgba(255, 255, 255, .72);
             font-size: .94rem;
-
             line-height: 1.5;
-
         }
-
-
 
         .help-confirm-warning {
-
             display: block;
-
             margin-top: 10px;
-
             color: #ffbb24;
-
             font-size: .82rem;
-
             font-weight: 700;
-
         }
-
-
 
         .help-confirm-actions {
-
             display: flex;
-
             gap: 10px;
-
             margin-top: 22px;
-
         }
-
-
 
         .help-confirm-actions button {
-
             flex: 1;
-
             min-height: 44px;
-
             padding: 10px 14px;
-
             border-radius: 12px;
-
             font-size: .9rem;
-
             font-weight: 700;
-
             cursor: pointer;
-
             transition: transform .2s ease, opacity .2s ease;
-
         }
-
-
 
         .help-confirm-actions button:hover {
-
             transform: translateY(-1px);
-
         }
-
-
 
         .help-confirm-cancel {
-
-            border: 1px solid rgba(255,255,255,.16);
-
-            background: rgba(255,255,255,.08);
-
+            border: 1px solid rgba(255, 255, 255, .16);
+            background: rgba(255, 255, 255, .08);
             color: #fff;
-
         }
-
-
 
         .help-confirm-accept {
-
             border: none;
-
             background: #ffbb24;
-
             color: #07101f;
-
         }
-
-
 
         /* ANIMAÇÕES */
 
         @keyframes countdownBar {
-
             from { transform: scaleX(1); }
-
             to { transform: scaleX(0); }
-
         }
-
-
 
         @keyframes feedbackEnter {
-
-            from { opacity: 0; transform: translateY(10px); }
-
-            to { opacity: 1; transform: translateY(0); }
-
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
-
-
 
         @keyframes overlayFade {
-
             from { opacity: 0; }
-
             to { opacity: 1; }
-
         }
-
-
 
         @keyframes modalEnter {
-
             from {
-
                 opacity: 0;
-
                 transform: scale(.94) translateY(8px);
-
             }
-
             to {
-
                 opacity: 1;
-
                 transform: scale(1) translateY(0);
-
             }
-
         }
-
-
 
         /* CELULAR */
 
         @media (max-width: 600px) {
+            :root {
+                --qs-menu-top: 14px;
+                --qs-menu-left: 14px;
+                --qs-menu-width: 290px;
+            }
 
             .game-header {
-
                 min-height: 90px;
-
             }
-
-
 
             .btn-voltar {
-
                 top: 12px;
-
                 padding: 5px 9px;
-
                 font-size: .72rem;
-
             }
-
-
 
             .game-logo-gif {
-
                 width: 135px;
-
             }
 
+            .qs-menu-trigger {
+                width: 44px;
+                height: 44px;
+                border-radius: 12px;
+            }
 
+            .qs-menu-panel {
+                padding: 18px 15px 16px;
+            }
 
             .feedback-description {
-
                 font-size: .92rem;
-
             }
-
-
 
             .help-confirm-box {
-
                 max-width: 340px;
-
                 padding: 22px 18px;
-
             }
-
-
 
             .help-confirm-actions {
-
                 flex-direction: column-reverse;
-
             }
-
         }
-
-
 
         @media (prefers-reduced-motion: reduce) {
-
-            .hamburger-menu span,
-
-            .side-menu,
-
+            .qs-menu-trigger,
+            .qs-menu-trigger span,
+            .qs-menu-backdrop,
+            .qs-menu-panel,
             .option-button {
-
                 transition: none;
-
             }
-
-
 
             .answer-feedback,
-
             .help-confirm-overlay,
-
             .help-confirm-box {
-
                 animation: none;
-
             }
-
         }
-
     </style>
-
 </head>
-
-
 
 <body>
 
+    <!-- FUNDO DO MENU -->
+    <div
+        class="qs-menu-backdrop"
+        id="qsMenuBackdrop"
+        aria-hidden="true"
+    ></div>
+
+    <!-- BOTÃO HAMBÚRGUER -->
+    <button
+        class="qs-menu-trigger"
+        id="qsMenuTrigger"
+        type="button"
+        aria-label="Abrir menu de navegação"
+        aria-controls="qsSideMenu"
+        aria-expanded="false"
+    >
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <!-- MENU LATERAL -->
+    <aside
+        class="qs-menu-panel"
+        id="qsSideMenu"
+        aria-label="Menu principal"
+        aria-hidden="true"
+        tabindex="-1"
+        inert
+    >
+        <div class="qs-menu-heading">
+            <a class="qs-menu-brand" href="{% url 'home' %}">
+                QUIZ <strong>SOS</strong>
+            </a>
+
+            <button
+                class="qs-menu-dismiss"
+                id="qsMenuDismiss"
+                type="button"
+                aria-label="Fechar menu"
+            >
+                &times;
+            </button>
+        </div>
+
+        <div class="qs-menu-account">
+            {% if request.user.is_authenticated %}
+                <span class="qs-menu-account-label">
+                    SESSÃO CONECTADA
+                </span>
+                <strong>{{ request.user.username }}</strong>
+            {% else %}
+                <span class="qs-menu-account-label">
+                    BEM-VINDO AO
+                </span>
+                <strong>Quiz SOS</strong>
+            {% endif %}
+        </div>
+
+        <nav class="qs-menu-navigation">
+            <a href="{% url 'home' %}" class="qs-menu-link">
+                <span class="qs-menu-icon" aria-hidden="true">⌂</span>
+                <span>Início</span>
+            </a>
+
+            <a href="{% url 'ranking' %}" class="qs-menu-link">
+                <span class="qs-menu-icon" aria-hidden="true">♛</span>
+                <span>Ranking</span>
+            </a>
+
+            <a href="{% url 'perfil' %}" class="qs-menu-link">
+                <span class="qs-menu-icon" aria-hidden="true">♙</span>
+                <span>Perfil</span>
+            </a>
+
+            <a href="{% url 'temas' %}" class="qs-menu-link">
+                <span class="qs-menu-icon" aria-hidden="true">◐</span>
+                <span>Temas</span>
+            </a>
+        </nav>
+
+        {% if request.user.is_authenticated %}
+        {% endif %}
+    </aside>
+
     <main
-
         class="game-page"
-
         id="gamePage"
-
         data-correct-answer="{{ pergunta.resposta_correta }}"
-
     >
 
         <!-- CABEÇALHO -->
-
         <header class="game-header">
-
-            <a
-
-                href="{% url 'home' %}"
-
-                class="btn btn-secondary btn-voltar"
-
-                aria-label="Voltar para a página inicial"
-
-            >
-
-                ← Voltar para o início
-
-            </a>
-
-
-
             <img
-
                 src="{% static 'css/login-top.gif' %}"
-
                 class="game-logo-gif"
-
                 alt="Quiz SOS"
-
             >
-
-
-
-            <button
-
-                class="hamburger-menu"
-
-                id="hamburgerBtn"
-
-                type="button"
-
-                aria-label="Abrir menu"
-
-                aria-expanded="false"
-
-                aria-controls="sideMenu"
-
-            >
-
-                <span></span>
-
-                <span></span>
-
-                <span></span>
-
-            </button>
-
-
-
-            <nav
-
-                class="side-menu"
-
-                id="sideMenu"
-
-                aria-hidden="true"
-
-                inert
-
-            >
-
-                <ul>
-
-                    <li><a href="{% url 'home' %}">Início</a></li>
-
-                    <li><a href="{% url 'perfil' %}">Perfil</a></li>
-
-                    <li><a href="{% url 'ranking' %}">Ranking</a></li>
-
-                    
-
-                </ul>
-
-            </nav>
-
         </header>
-
-
 
         {% for message in messages %}{% endfor %}
 
-
-
         <!-- INFORMAÇÕES DA PARTIDA -->
-
         <section class="game-topbar" aria-label="Informações da partida">
-
             <article class="status-card">
-
                 <span class="status-label">Pergunta</span>
-
                 <span class="status-value">
-
                     {{ numero_pergunta }}/{{ total_perguntas }}
-
                 </span>
-
             </article>
 
-
-
             <article class="status-card">
-
                 <span class="status-label">Pontuação</span>
-
                 <span class="status-value">{{ pontuacao }}</span>
-
             </article>
 
-
-
             <article class="status-card">
-
                 <span class="status-label">Valor da rodada</span>
-
                 <span class="status-value">{{ valor_pergunta }}</span>
-
             </article>
-
-
 
             <article class="status-card">
-
                 <span class="status-label">Restantes</span>
-
                 <span class="status-value">{{ restantes }}</span>
-
             </article>
-
         </section>
 
-
-
         <!-- CARD PRINCIPAL -->
-
         <article class="game-card">
-
             <div class="progress-row">
-
                 <span class="eyebrow">Modo Solo</span>
 
-
-
                 {% if ajuda_ativa %}
-
                 <span class="chip chip-gold">
-
                     Ajuda ativa: esta pergunta vale 5 pontos
-
                 </span>
-
                 {% endif %}
-
             </div>
-
-
 
             <div
-
                 class="progress-bar"
-
                 role="progressbar"
-
                 aria-label="Progresso do quiz"
-
                 aria-valuemin="0"
-
                 aria-valuemax="100"
-
                 aria-valuenow="{{ progresso }}"
-
             >
-
                 <span style="width: {{ progresso }}%;"></span>
-
             </div>
-
-
 
             <div class="question-meta">
-
                 <span class="chip chip-blue">{{ pergunta.materia }}</span>
-
                 <span class="chip chip-blue">{{ pergunta.serie }}</span>
-
                 <span class="chip chip-gold">
-
                     Rodada valendo {{ valor_pergunta }} pontos
-
                 </span>
-
             </div>
-
-
 
             <h1 class="question-text">{{ pergunta.pergunta }}</h1>
 
-
-
             <!-- AJUDAS -->
-
             <section class="helper-row" aria-label="Ajudas disponíveis">
-
                 <form
-
                     method="post"
-
                     action="{% url 'jogo' %}"
-
                     class="help-form"
-
                     data-help-title="Pular esta pergunta?"
-
                     data-help-message="A pergunta atual será trocada por outra."
-
                     data-help-warning="Esta rodada passará a valer 5 pontos."
-
                 >
-
                     {% csrf_token %}
-
                     <input type="hidden" name="action" value="skip">
 
-
-
                     <button
-
                         type="submit"
-
                         class="help-button"
-
                         {% if not pulo_disponivel %}disabled aria-disabled="true"{% endif %}
-
                     >
-
                         <strong>Pular</strong>
-
                         <span>
-
                             Troca a pergunta e reduz esta rodada para 5 pontos.
-
                         </span>
-
                     </button>
-
                 </form>
 
-
-
                 <form
-
                     method="post"
-
                     action="{% url 'jogo' %}"
-
                     class="help-form"
-
                     data-help-title="Eliminar duas alternativas?"
-
                     data-help-message="Duas alternativas incorretas serão removidas desta pergunta."
-
                     data-help-warning="Esta rodada passará a valer 5 pontos."
-
                 >
-
                     {% csrf_token %}
-
                     <input type="hidden" name="action" value="eliminate">
 
-
-
                     <button
-
                         type="submit"
-
                         class="help-button"
-
                         {% if not eliminar_disponivel %}disabled aria-disabled="true"{% endif %}
-
                     >
-
                         <strong>Eliminar 2</strong>
-
                         <span>
-
                             Remove duas alternativas erradas e reduz esta rodada para 5 pontos.
-
                         </span>
-
                     </button>
-
                 </form>
-
             </section>
-
-
 
             <!-- ALTERNATIVAS -->
-
             <section class="options-grid" aria-label="Alternativas da pergunta">
-
                 {% for opcao in opcoes %}
-
                 <form
-
                     method="post"
-
                     action="{% url 'jogo' %}"
-
                     class="option-form"
-
                     data-answer="{{ opcao.label }}"
-
                 >
-
                     {% csrf_token %}
-
                     <input type="hidden" name="action" value="answer">
-
                     <input type="hidden" name="answer" value="{{ opcao.label }}">
 
-
-
                     <button
-
                         type="submit"
-
                         class="option-button"
-
                         data-answer="{{ opcao.label }}"
-
                         data-answer-text="{{ opcao.texto }}"
-
                         aria-label="Alternativa {{ opcao.label }}: {{ opcao.texto }}"
-
                     >
-
                         <span class="option-letter" aria-hidden="true">
-
                             {{ opcao.label }}
-
                         </span>
-
                         <span class="option-text">{{ opcao.texto }}</span>
-
                     </button>
-
                 </form>
-
                 {% empty %}
-
                 <p>Nenhuma alternativa disponível.</p>
-
                 {% endfor %}
-
             </section>
-
-
 
             <!-- FEEDBACK -->
-
             <section
-
                 id="answerFeedback"
-
                 class="answer-feedback"
-
                 aria-live="polite"
-
                 aria-atomic="true"
-
             >
-
                 <p id="feedbackDescription" class="feedback-description"></p>
 
-
-
                 <p class="next-question-timer">
-
                     Próxima pergunta em <strong id="countdown">3</strong>
-
                     segundos...
-
                 </p>
 
-
-
                 <div class="timer-progress" aria-hidden="true">
-
                     <span></span>
-
                 </div>
-
             </section>
-
         </article>
-
     </main>
 
-
-
     <!-- MODAL DE CONFIRMAÇÃO -->
-
     <div
-
         id="helpConfirmOverlay"
-
         class="help-confirm-overlay"
-
         role="dialog"
-
         aria-modal="true"
-
         aria-labelledby="helpConfirmTitle"
-
         aria-describedby="helpConfirmText"
-
         aria-hidden="true"
-
     >
-
         <div class="help-confirm-box">
-
             <div class="help-confirm-icon" aria-hidden="true">?</div>
 
-
-
             <h2 id="helpConfirmTitle" class="help-confirm-title">
-
                 Usar ajuda?
-
             </h2>
 
-
-
             <p id="helpConfirmText" class="help-confirm-text">
-
                 Tem certeza de que deseja utilizar esta ajuda?
-
             </p>
-
-
 
             <span id="helpConfirmWarning" class="help-confirm-warning"></span>
 
-
-
             <div class="help-confirm-actions">
-
                 <button
-
                     type="button"
-
                     id="helpCancelButton"
-
                     class="help-confirm-cancel"
-
                 >
-
                     Cancelar
-
                 </button>
-
-
 
                 <button
-
                     type="button"
-
                     id="helpConfirmButton"
-
                     class="help-confirm-accept"
-
                 >
-
                     Confirmar ajuda
-
                 </button>
-
             </div>
-
         </div>
-
     </div>
 
-
-
     <script>
-
         document.addEventListener("DOMContentLoaded", function () {
 
-            /* ELEMENTOS DO JOGO */
+            /* =================================================
+               MENU HAMBÚRGUER
+               ================================================= */
+
+            const menuTrigger = document.getElementById("qsMenuTrigger");
+            const sideMenu = document.getElementById("qsSideMenu");
+            const menuBackdrop = document.getElementById("qsMenuBackdrop");
+            const menuDismiss = document.getElementById("qsMenuDismiss");
+
+            if (menuTrigger && sideMenu && menuBackdrop && menuDismiss) {
+
+                function abrirMenu() {
+                    sideMenu.classList.add("is-open");
+                    menuBackdrop.classList.add("is-visible");
+                    menuTrigger.classList.add("is-active");
+
+                    menuTrigger.setAttribute("aria-expanded", "true");
+                    menuTrigger.setAttribute("aria-label", "Fechar menu");
+
+                    sideMenu.setAttribute("aria-hidden", "false");
+                    sideMenu.inert = false;
+
+                    menuBackdrop.setAttribute("aria-hidden", "false");
+
+                    document.body.classList.add("qs-menu-locked");
+
+                    menuDismiss.focus();
+                }
+
+                function fecharMenu(devolverFoco) {
+                    sideMenu.classList.remove("is-open");
+                    menuBackdrop.classList.remove("is-visible");
+                    menuTrigger.classList.remove("is-active");
+
+                    menuTrigger.setAttribute("aria-expanded", "false");
+                    menuTrigger.setAttribute(
+                        "aria-label",
+                        "Abrir menu de navegação"
+                    );
+
+                    sideMenu.setAttribute("aria-hidden", "true");
+                    sideMenu.inert = true;
+
+                    menuBackdrop.setAttribute("aria-hidden", "true");
+
+                    document.body.classList.remove("qs-menu-locked");
+
+                    if (devolverFoco) {
+                        menuTrigger.focus();
+                    }
+                }
+
+                menuTrigger.addEventListener("click", function () {
+                    const menuAberto =
+                        menuTrigger.getAttribute("aria-expanded") === "true";
+
+                    if (menuAberto) {
+                        fecharMenu(false);
+                    } else {
+                        abrirMenu();
+                    }
+                });
+
+                menuDismiss.addEventListener("click", function () {
+                    fecharMenu(true);
+                });
+
+                menuBackdrop.addEventListener("click", function () {
+                    fecharMenu(true);
+                });
+
+                sideMenu.querySelectorAll("a").forEach(function (link) {
+                    link.addEventListener("click", function () {
+                        fecharMenu(false);
+                    });
+                });
+
+                document.addEventListener("keydown", function (event) {
+                    if (
+                        event.key === "Escape" &&
+                        menuTrigger.getAttribute("aria-expanded") === "true"
+                    ) {
+                        fecharMenu(true);
+                    }
+                });
+            }
+
+            /* =================================================
+               ELEMENTOS DO JOGO
+               ================================================= */
 
             const gamePage = document.getElementById("gamePage");
 
-            const hamburgerBtn = document.getElementById("hamburgerBtn");
-
-            const sideMenu = document.getElementById("sideMenu");
-
-
-
             const helpForms = document.querySelectorAll(".help-form");
-
             const helpButtons = document.querySelectorAll(".help-button");
 
             const optionForms = document.querySelectorAll(".option-form");
-
             const optionButtons = document.querySelectorAll(".option-button");
 
-
-
             const feedback = document.getElementById("answerFeedback");
-
-            const feedbackDescription = document.getElementById("feedbackDescription");
-
+            const feedbackDescription =
+                document.getElementById("feedbackDescription");
             const countdownElement = document.getElementById("countdown");
 
-
-
-            const helpOverlay = document.getElementById("helpConfirmOverlay");
-
-            const helpConfirmTitle = document.getElementById("helpConfirmTitle");
-
-            const helpConfirmText = document.getElementById("helpConfirmText");
-
-            const helpConfirmWarning = document.getElementById("helpConfirmWarning");
-
-            const helpConfirmButton = document.getElementById("helpConfirmButton");
-
-            const helpCancelButton = document.getElementById("helpCancelButton");
-
-
+            const helpOverlay =
+                document.getElementById("helpConfirmOverlay");
+            const helpConfirmTitle =
+                document.getElementById("helpConfirmTitle");
+            const helpConfirmText =
+                document.getElementById("helpConfirmText");
+            const helpConfirmWarning =
+                document.getElementById("helpConfirmWarning");
+            const helpConfirmButton =
+                document.getElementById("helpConfirmButton");
+            const helpCancelButton =
+                document.getElementById("helpCancelButton");
 
             let answerSubmitted = false;
-
             let pendingHelpForm = null;
-
             let helpBeingSubmitted = false;
 
-
-
             const correctAnswer = (
-
                 gamePage.dataset.correctAnswer || ""
-
             ).trim().toUpperCase();
 
-
-
-            /* MENU HAMBÚRGUER */
-        if (hamburgerBtn && sideMenu) {
-            function toggleMenu(forceClose = false) {
-                const isOpen = forceClose
-                    ? false
-                    : !sideMenu.classList.contains("open");
-
-                sideMenu.classList.toggle("open", isOpen);
-                hamburgerBtn.classList.toggle("active", isOpen);
-                hamburgerBtn.setAttribute("aria-expanded", String(isOpen));
-                hamburgerBtn.setAttribute(
-                    "aria-label",
-                    isOpen ? "Fechar menu" : "Abrir menu"
-                );
-                sideMenu.setAttribute("aria-hidden", String(!isOpen));
-                sideMenu.inert = !isOpen;
-            }
-
-            hamburgerBtn.addEventListener("click", function (event) {
-                event.preventDefault();
-                event.stopPropagation();
-                toggleMenu();
-            });
-
-            sideMenu.addEventListener("click", function (event) {
-                if (event.target.closest("a")) {
-                    toggleMenu(true);
-                }
-            });
-
-            document.addEventListener("click", function (event) {
-                if (
-                    sideMenu.classList.contains("open") &&
-                    !sideMenu.contains(event.target) &&
-                    !hamburgerBtn.contains(event.target)
-                ) {
-                    toggleMenu(true);
-                }
-            });
-
-            document.addEventListener("keydown", function (event) {
-                if (
-                    event.key === "Escape" &&
-                    sideMenu.classList.contains("open")
-                ) {
-                    toggleMenu(true);
-                    hamburgerBtn.focus();
-                }
-            });
-        }
-
-        /* MODAL DAS AJUDAS */
+            /* =================================================
+               MODAL DAS AJUDAS
+               ================================================= */
 
             function closeHelpModal() {
-
                 helpOverlay.classList.remove("show");
-
                 helpOverlay.setAttribute("aria-hidden", "true");
-
                 document.body.style.overflow = "";
-
                 pendingHelpForm = null;
-
             }
 
-
-
             helpForms.forEach(function (form) {
-
                 form.addEventListener("submit", function (event) {
-
                     event.preventDefault();
 
-
-
                     if (answerSubmitted || helpBeingSubmitted) {
-
                         return;
-
                     }
-
-
 
                     pendingHelpForm = form;
 
-
-
                     helpConfirmButton.disabled = false;
-
                     helpCancelButton.disabled = false;
-
                     helpConfirmButton.textContent = "Confirmar ajuda";
 
-
-
                     helpConfirmTitle.textContent =
-
                         form.dataset.helpTitle || "Usar ajuda?";
 
-
-
                     helpConfirmText.textContent =
-
                         form.dataset.helpMessage ||
-
                         "Tem certeza de que deseja usar esta ajuda?";
 
-
-
                     helpConfirmWarning.textContent =
-
                         form.dataset.helpWarning || "";
 
-
-
                     helpOverlay.classList.add("show");
-
                     helpOverlay.setAttribute("aria-hidden", "false");
 
                     document.body.style.overflow = "hidden";
 
                     helpConfirmButton.focus();
-
                 });
-
             });
-
-
 
             helpCancelButton.addEventListener("click", function () {
-
                 if (!helpBeingSubmitted) {
-
                     closeHelpModal();
-
                 }
-
             });
 
-
-
             helpConfirmButton.addEventListener("click", function () {
-
                 if (!pendingHelpForm || helpBeingSubmitted) {
-
                     return;
-
                 }
-
-
 
                 helpBeingSubmitted = true;
 
                 helpConfirmButton.disabled = true;
-
                 helpCancelButton.disabled = true;
-
                 helpConfirmButton.textContent = "Aplicando...";
 
-
-
                 const formToSubmit = pendingHelpForm;
-
-
 
                 closeHelpModal();
 
                 helpBeingSubmitted = true;
-
                 formToSubmit.submit();
-
             });
-
-
 
             helpOverlay.addEventListener("click", function (event) {
-
                 if (
-
                     event.target === helpOverlay &&
-
                     !helpBeingSubmitted
-
                 ) {
-
                     closeHelpModal();
-
                 }
-
             });
-
-
 
             document.addEventListener("keydown", function (event) {
-
                 if (
-
                     event.key === "Escape" &&
-
                     helpOverlay.classList.contains("show") &&
-
                     !helpBeingSubmitted
-
                 ) {
-
                     closeHelpModal();
-
                 }
-
             });
 
-
-
-            /* RESPOSTAS */
+            /* =================================================
+               RESPOSTAS
+               ================================================= */
 
             optionForms.forEach(function (form) {
-
                 form.addEventListener("submit", function (event) {
-
                     if (answerSubmitted) {
-
                         event.preventDefault();
-
                         return;
-
                     }
-
-
 
                     event.preventDefault();
 
                     answerSubmitted = true;
-
                     form.setAttribute("aria-busy", "true");
 
-
-
                     const selectedAnswer = (
-
                         form.dataset.answer || ""
-
                     ).trim().toUpperCase();
-
-
 
                     const isCorrect = selectedAnswer === correctAnswer;
 
-
-
                     /* Bloqueia alternativas e ajudas */
-
                     optionButtons.forEach(function (button) {
-
                         button.disabled = true;
-
                         button.classList.add("answer-disabled");
 
-
-
                         const answer = (
-
                             button.dataset.answer || ""
-
                         ).trim().toUpperCase();
 
-
-
                         if (answer === correctAnswer) {
-
                             button.classList.remove("answer-disabled");
-
                             button.classList.add("correct-answer");
-
                         }
-
-
 
                         if (answer === selectedAnswer && !isCorrect) {
-
                             button.classList.remove("answer-disabled");
-
                             button.classList.add("wrong-answer");
-
                         }
-
                     });
-
-
 
                     helpButtons.forEach(function (button) {
-
                         button.disabled = true;
-
                     });
-
-
 
                     /* Texto da resposta correta */
-
                     let correctAnswerText = "";
 
-
-
                     optionButtons.forEach(function (button) {
-
                         const answer = (
-
                             button.dataset.answer || ""
-
                         ).trim().toUpperCase();
 
-
-
                         if (answer === correctAnswer) {
-
                             correctAnswerText =
-
                                 button.dataset.answerText || "";
-
                         }
-
                     });
 
-
-
                     /* Feedback */
-
                     feedback.classList.remove("correct", "wrong");
 
                     feedback.classList.add(
-
                         "show",
-
                         isCorrect ? "correct" : "wrong"
-
                     );
 
-
-
                     feedbackDescription.textContent = isCorrect
-
                         ? "✓ Correto! Próxima pergunta em instantes."
-
                         : "✕ Incorreto. A resposta certa é " +
-
                           correctAnswer +
-
                           " — " +
-
                           correctAnswerText +
-
                           ".";
 
-
-
                     /* Contagem regressiva e envio ao Django */
-
                     let seconds = 3;
-
                     countdownElement.textContent = seconds;
 
-
-
                     const countdownInterval = setInterval(function () {
-
                         seconds--;
 
-
-
                         if (seconds > 0) {
-
                             countdownElement.textContent = seconds;
-
                         } else {
-
                             clearInterval(countdownInterval);
-
                         }
-
                     }, 1000);
 
-
-
                     setTimeout(function () {
-
                         form.submit();
-
                     }, 3000);
-
                 });
-
             });
-
         });
-
     </script>
 
 </body>
-
 </html>

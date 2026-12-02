@@ -1,6 +1,7 @@
+
 {% load static %}
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,208 +11,277 @@
     <link rel="stylesheet" href="{% static 'css/quiz.css' %}">
 
     {% if tema_css_inline %}
-        <style>
-            {{ tema_css_inline|safe }}
-        </style>
+    <style>
+        {{ tema_css_inline|safe }}
+    </style>
     {% endif %}
 
     <style>
-       
+        /* =========================
+           MENU HAMBÚRGUER
+        ========================= */
 
-.quiz-menu-toggle {
-    position: fixed;
-    top: 18px;
-    left: 18px;
-    z-index: 1201;
-    width: 46px;
-    height: 46px;
-    border: 1px solid rgba(255,255,255,.14);
-    border-radius: 13px;
-    background: #10182d;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 5px;
-    cursor: pointer;
-    box-shadow: 0 8px 24px rgba(0,0,0,.28);
-}
+        .quiz-menu-toggle {
+            position: fixed;
+            top: 18px;
+            left: 18px;
+            right: auto;
+            z-index: 1203;
 
-.quiz-menu-toggle span {
-    display: block;
-    width: 19px;
-    height: 2px;
-    border-radius: 2px;
-    background: #fff;
-}
+            width: 46px;
+            height: 46px;
 
-.quiz-menu-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 1202;
-    background: rgba(0,0,0,.62);
-    opacity: 0;
-    visibility: hidden;
-    transition: .25s;
-}
+            border: 1px solid rgba(255,255,255,.14);
+            border-radius: 13px;
+            background: #10182d;
 
-.quiz-side-menu {
-    position: fixed;
-    inset: 0 auto 0 0;
-    z-index: 1203;
-    width: min(310px, 86vw);
-    padding: 24px 20px;
-    background: #0b1224;
-    color: #fff;
-    border-right: 1px solid rgba(255,255,255,.1);
-    transform: translateX(-105%);
-    transition: transform .25s ease;
-    display: flex;
-    flex-direction: column;
-    overflow-y: auto;
-    box-shadow: 16px 0 40px rgba(0,0,0,.3);
-}
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
 
-body.quiz-menu-open .quiz-menu-backdrop {
-    opacity: 1;
-    visibility: visible;
-}
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(0,0,0,.28);
 
-body.quiz-menu-open .quiz-side-menu {
-    transform: translateX(0);
-}
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
 
-body.quiz-menu-open {
-    overflow: hidden;
-}
-
-.quiz-menu-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.quiz-menu-brand {
-    color: #fff;
-    text-decoration: none;
-    font-size: 21px;
-    font-weight: 900;
-    letter-spacing: 1px;
-}
-
-.quiz-menu-brand span {
-    color: #48d7ff;
-}
-
-.quiz-menu-close {
-    width: 36px;
-    height: 36px;
-    border: 0;
-    border-radius: 10px;
-    color: #fff;
-    background: rgba(255,255,255,.09);
-    font-size: 27px;
-    cursor: pointer;
-}
-
-.quiz-menu-user {
-    margin: 28px 0 20px;
-    padding: 16px;
-    border-radius: 14px;
-    background: rgba(255,255,255,.06);
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    overflow-wrap: anywhere;
-}
-
-.quiz-menu-user-label {
-    color: #8d9bb8;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 1.4px;
-}
-
-.quiz-menu-user strong {
-    color: #fff;
-    font-size: 15px;
-}
-
-.quiz-menu-nav {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-}
-
-.quiz-menu-nav a {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 13px;
-    color: #dce5f7;
-    text-decoration: none;
-    border-radius: 11px;
-    font-size: 14px;
-    font-weight: 600;
-    transition: background .18s, color .18s;
-}
-
-.quiz-menu-nav a span {
-    width: 20px;
-    text-align: center;
-    color: #6bdcff;
-    font-size: 18px;
-}
-
-.quiz-menu-nav a:hover,
-.quiz-menu-nav a.active {
-    background: rgba(72,215,255,.13);
-    color: #fff;
-}
-
-.quiz-menu-logout {
-    margin-top: auto;
-    padding-top: 24px;
-}
-
-.quiz-menu-logout button {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid rgba(255,255,255,.13);
-    border-radius: 11px;
-    background: rgba(255,255,255,.06);
-    color: #ffb4b4;
-    font: inherit;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-@media (max-width: 600px) {
-    .quiz-menu-toggle {
-        top: 12px;
-        left: 12px;
-        width: 42px;
-        height: 42px;
-    }
-
-    .page-shell {
-        padding-top: 68px;
-    }
-}
-        /*
-         * Ajustes específicos da página do Modo Kahoot.
-         * Se quiser subir ainda mais o botão de voltar,
-         * aumente o valor negativo do translateY.
-         */
-        .kahoot-back-actions {
-            margin-top: 12px;
-            margin-bottom: 10px;
-            transform: translateY(-10px);
+            transition:
+                opacity .2s ease,
+                visibility .2s ease,
+                transform .2s ease;
         }
 
-        .kahoot-back-actions .btn {
-            width: fit-content;
+        .quiz-menu-toggle span {
+            display: block;
+            width: 19px;
+            height: 2px;
+            border-radius: 2px;
+            background: #fff;
+
+            transition:
+                transform .2s ease,
+                opacity .2s ease;
         }
+
+        /* ESCONDE O HAMBÚRGUER QUANDO O MENU ABRE */
+        body.quiz-menu-open .quiz-menu-toggle {
+            opacity: 0 !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
+
+        body.quiz-menu-open .quiz-menu-toggle span:nth-child(1) {
+            transform: translateY(7px) rotate(45deg);
+        }
+
+        body.quiz-menu-open .quiz-menu-toggle span:nth-child(2) {
+            opacity: 0;
+        }
+
+        body.quiz-menu-open .quiz-menu-toggle span:nth-child(3) {
+            transform: translateY(-7px) rotate(-45deg);
+        }
+
+        /* FUNDO ESCURO */
+        .quiz-menu-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 1201;
+
+            background: rgba(0,0,0,.62);
+
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+
+            transition:
+                opacity .25s ease,
+                visibility .25s ease;
+        }
+
+        /* MENU LATERAL */
+        .quiz-side-menu {
+            position: fixed;
+            inset: 0 auto 0 0;
+            z-index: 1202;
+
+            width: min(310px, 86vw);
+            box-sizing: border-box;
+            padding: 24px 20px;
+
+            background: #0b1224;
+            color: #fff;
+
+            border-right: 1px solid rgba(255,255,255,.1);
+
+            transform: translateX(-105%);
+            visibility: hidden;
+
+            transition:
+                transform .25s ease,
+                visibility .25s ease;
+
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+
+            box-shadow: 16px 0 40px rgba(0,0,0,.3);
+        }
+
+        /* MENU ABERTO */
+        body.quiz-menu-open .quiz-menu-backdrop {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        body.quiz-menu-open .quiz-side-menu {
+            transform: translateX(0);
+            visibility: visible;
+        }
+
+        body.quiz-menu-open {
+            overflow: hidden;
+        }
+
+        /* CABEÇALHO DO MENU */
+        .quiz-menu-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .quiz-menu-brand {
+            color: #fff;
+            text-decoration: none;
+            font-size: 21px;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        .quiz-menu-brand span {
+            color: #48d7ff;
+        }
+
+        /* BOTÃO DE FECHAR */
+        .quiz-menu-close {
+            width: 36px;
+            height: 36px;
+
+            border: 0;
+            border-radius: 10px;
+
+            color: #fff;
+            background: rgba(255,255,255,.09);
+
+            font-size: 27px;
+            cursor: pointer;
+        }
+
+        /* USUÁRIO */
+        .quiz-menu-user {
+            margin: 28px 0 20px;
+            padding: 16px;
+
+            border-radius: 14px;
+            background: rgba(255,255,255,.06);
+
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+
+            overflow-wrap: anywhere;
+        }
+
+        .quiz-menu-user-label {
+            color: #8d9bb8;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.4px;
+        }
+
+        .quiz-menu-user strong {
+            color: #fff;
+            font-size: 15px;
+        }
+
+        /* NAVEGAÇÃO */
+        .quiz-menu-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .quiz-menu-nav a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            padding: 12px 13px;
+
+            color: #dce5f7;
+            text-decoration: none;
+
+            border-radius: 11px;
+
+            font-size: 14px;
+            font-weight: 600;
+
+            transition:
+                background .18s,
+                color .18s;
+        }
+
+        .quiz-menu-nav a span {
+            width: 20px;
+            text-align: center;
+
+            color: #6bdcff;
+            font-size: 18px;
+        }
+
+        .quiz-menu-nav a:hover,
+        .quiz-menu-nav a.active {
+            background: rgba(72,215,255,.13);
+            color: #fff;
+        }
+
+        /* SAIR DA CONTA */
+        .quiz-menu-logout {
+            margin-top: auto;
+            padding-top: 24px;
+        }
+
+        .quiz-menu-logout button {
+            width: 100%;
+            padding: 12px;
+
+            border: 1px solid rgba(255,255,255,.13);
+            border-radius: 11px;
+
+            background: rgba(255,255,255,.06);
+            color: #ffb4b4;
+
+            font: inherit;
+            font-weight: 700;
+
+            cursor: pointer;
+        }
+
+        /* ACESSIBILIDADE */
+        .quiz-menu-toggle:focus-visible,
+        .quiz-menu-close:focus-visible,
+        .quiz-menu-nav a:focus-visible {
+            outline: 2px solid #48d7ff;
+            outline-offset: 3px;
+        }
+
+        /* =========================
+           AJUSTES DA PÁGINA KAHOOT
+        ========================= */
 
         .kahoot-grid {
             width: 100%;
@@ -221,81 +291,186 @@ body.quiz-menu-open {
             display: inline-flex;
             margin: 0;
         }
+
+        /* RESPONSIVIDADE */
+        @media (max-width: 600px) {
+            .quiz-menu-toggle {
+                top: 12px;
+                left: 12px;
+                right: auto;
+
+                width: 42px;
+                height: 42px;
+            }
+
+            .page-shell {
+                padding-top: 68px;
+            }
+        }
+
+        /* REDUZ MOVIMENTAÇÃO */
+        @media (prefers-reduced-motion: reduce) {
+            .quiz-menu-toggle span,
+            .quiz-menu-backdrop,
+            .quiz-side-menu {
+                transition: none;
+            }
+        }
     </style>
 </head>
 
 <body>
-<!-- MENU HAMBURGUER -->
-<button class="quiz-menu-toggle" id="quizMenuToggle"
-        type="button" aria-label="Abrir menu"
-        aria-controls="quizSideMenu" aria-expanded="false">
-    <span></span>
-    <span></span>
-    <span></span>
-</button>
 
-<div class="quiz-menu-backdrop" id="quizMenuBackdrop"></div>
+    <!-- MENU HAMBÚRGUER -->
+    <button
+        class="quiz-menu-toggle"
+        id="quizMenuToggle"
+        type="button"
+        aria-label="Abrir menu"
+        aria-controls="quizSideMenu"
+        aria-expanded="false"
+    >
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
 
-<aside class="quiz-side-menu" id="quizSideMenu" aria-hidden="true">
+    <!-- FUNDO DO MENU -->
+    <div
+        class="quiz-menu-backdrop"
+        id="quizMenuBackdrop"
+        aria-hidden="true"
+    ></div>
 
-    <div class="quiz-menu-header">
-        <a href="{% url 'home' %}" class="quiz-menu-brand">
-            QUIZ <span>SOS</span>
-        </a>
+    <!-- MENU LATERAL -->
+    <aside
+        class="quiz-side-menu"
+        id="quizSideMenu"
+        aria-hidden="true"
+        aria-label="Menu principal"
+        tabindex="-1"
+    >
+        <div class="quiz-menu-header">
 
-        <button type="button" class="quiz-menu-close"
-                id="quizMenuClose" aria-label="Fechar menu">
-            &times;
-        </button>
-    </div>
-
-    <div class="quiz-menu-user">
-        {% if user.is_authenticated %}
-            <span class="quiz-menu-user-label">CONECTADO</span>
-            <strong>{{ user.get_username }}</strong>
-        {% else %}
-            <span class="quiz-menu-user-label">BEM-VINDO</span>
-            <strong>Visitante</strong>
-        {% endif %}
-    </div>
-
-    <nav class="quiz-menu-nav" aria-label="Navegação principal">
-        <a href="{% url 'home' %}"><span>⌂</span> Início</a>
-
-        {% if user.is_authenticated %}
-            <a href="{% url 'perfil' %}"><span>◉</span> Meu perfil</a>
-        {% else %}
-            <a href="{% url 'login' %}"><span>↪</span> Entrar</a>
-            <a href="{% url 'criar_usuario' %}">
-                <span>＋</span> Criar conta
+            <a href="{% url 'home' %}" class="quiz-menu-brand">
+                QUIZ <span>SOS</span>
             </a>
+
+            <button
+                type="button"
+                class="quiz-menu-close"
+                id="quizMenuClose"
+                aria-label="Fechar menu"
+            >
+                &times;
+            </button>
+
+        </div>
+
+        <!-- USUÁRIO CONECTADO -->
+        <div class="quiz-menu-user">
+
+            {% if user.is_authenticated %}
+
+                <span class="quiz-menu-user-label">
+                    CONECTADO
+                </span>
+
+                <strong>
+                    {{ user.get_username }}
+                </strong>
+
+            {% else %}
+
+                <span class="quiz-menu-user-label">
+                    BEM-VINDO
+                </span>
+
+                <strong>
+                    Visitante
+                </strong>
+
+            {% endif %}
+
+        </div>
+
+        <!-- LINKS DO MENU -->
+        <nav
+            class="quiz-menu-nav"
+            aria-label="Navegação principal"
+        >
+
+            <a href="{% url 'home' %}">
+                <span aria-hidden="true">⌂</span>
+                Início
+            </a>
+
+            {% if user.is_authenticated %}
+
+                <a href="{% url 'perfil' %}">
+                    <span aria-hidden="true">◉</span>
+                    Meu perfil
+                </a>
+
+            {% else %}
+
+                <a href="{% url 'login' %}">
+                    <span aria-hidden="true">↪</span>
+                    Entrar
+                </a>
+
+                <a href="{% url 'criar_usuario' %}">
+                    <span aria-hidden="true">＋</span>
+                    Criar conta
+                </a>
+
+            {% endif %}
+
+            <a href="{% url 'ranking' %}">
+                <span aria-hidden="true">★</span>
+                Ranking
+            </a>
+
+            <a
+                href="{% url 'kahoot_inicio' %}"
+                class="active"
+            >
+                <span aria-hidden="true">▦</span>
+                Modo Kahoot
+            </a>
+
+            <a href="{% url 'temas' %}">
+                <span aria-hidden="true">◐</span>
+                Temas
+            </a>
+
+        </nav>
+
+        <!-- SAIR DA CONTA -->
+        {% if user.is_authenticated %}
+
+            <form
+                method="post"
+                action="{% url 'logout' %}"
+                class="quiz-menu-logout"
+            >
+                {% csrf_token %}
+
+                <button type="submit">
+                    Sair da conta
+                </button>
+            </form>
+
         {% endif %}
 
-        <a href="{% url 'ranking' %}"><span>★</span> Ranking</a>
+    </aside>
 
-        <a href="{% url 'kahoot_inicio' %}" class="active">
-            <span>▦</span> Modo Kahoot
-        </a>
-
-        <a href="{% url 'temas' %}"><span>◐</span> Temas</a>
-    </nav>
-
-    {% if user.is_authenticated %}
-        <form method="post" action="{% url 'logout' %}"
-              class="quiz-menu-logout">
-            {% csrf_token %}
-            <button type="submit">Sair da conta</button>
-        </form>
-    {% endif %}
-
-</aside>
+    <!-- CONTEÚDO PRINCIPAL -->
     <main class="page-shell">
 
         <section class="result-layout">
 
-            <!-- =========================
-                 ÁREA PRINCIPAL
-            ========================== -->
+            <!-- ÁREA PRINCIPAL -->
             <article class="result-card">
 
                 <span class="eyebrow">
@@ -312,20 +487,7 @@ body.quiz-menu-open {
                     nas salas.
                 </p>
 
-                <!-- BOTÃO VOLTAR -->
-                <div class="hero-actions kahoot-back-actions">
-                    <a
-                        href="{% url 'home' %}"
-                        class="btn btn-secondary"
-                    >
-                        Voltar ao início
-                    </a>
-                </div>
-
-
-                <!-- =========================
-                     MENSAGENS DO DJANGO
-                ========================== -->
+                <!-- MENSAGENS DO DJANGO -->
                 {% if messages %}
 
                     <div class="alerts">
@@ -342,10 +504,7 @@ body.quiz-menu-open {
 
                 {% endif %}
 
-
-                <!-- =========================
-                     CRIAR / ENTRAR EM SALA
-                ========================== -->
+                <!-- CRIAR E ENTRAR EM SALA -->
                 <div class="kahoot-grid">
 
                     <!-- CRIAR SALA -->
@@ -383,7 +542,6 @@ body.quiz-menu-open {
 
                             </label>
 
-
                             <label>
 
                                 <span>
@@ -399,7 +557,6 @@ body.quiz-menu-open {
                                 >
 
                             </label>
-
 
                             <label>
 
@@ -417,7 +574,6 @@ body.quiz-menu-open {
 
                             </label>
 
-
                             <button
                                 type="submit"
                                 class="btn btn-primary"
@@ -428,7 +584,6 @@ body.quiz-menu-open {
                         </form>
 
                     </article>
-
 
                     <!-- ENTRAR EM SALA -->
                     <article class="kahoot-panel">
@@ -467,7 +622,6 @@ body.quiz-menu-open {
 
                             </label>
 
-
                             <button
                                 type="submit"
                                 class="btn btn-secondary"
@@ -483,10 +637,7 @@ body.quiz-menu-open {
 
             </article>
 
-
-            <!-- =========================
-                 HISTÓRICO DAS SALAS
-            ========================== -->
+            <!-- HISTÓRICO DAS SALAS -->
             <div class="kahoot-grid">
 
                 <!-- SALAS CRIADAS -->
@@ -503,7 +654,6 @@ body.quiz-menu-open {
                         </h2>
 
                     </div>
-
 
                     <div class="history-list">
 
@@ -523,7 +673,6 @@ body.quiz-menu-open {
                                     Rodadas: {{ sala.total_rodadas }}
                                 </p>
 
-
                                 <div class="inline-actions">
 
                                     <a
@@ -533,7 +682,6 @@ body.quiz-menu-open {
                                         Abrir
                                     </a>
 
-
                                     <a
                                         href="{% url 'editar_sala_kahoot' sala.codigo %}"
                                         class="btn btn-ghost"
@@ -541,14 +689,12 @@ body.quiz-menu-open {
                                         Editar
                                     </a>
 
-
                                     <a
                                         href="{% url 'gerenciar_perguntas_kahoot' sala.codigo %}"
                                         class="btn btn-ghost"
                                     >
                                         Perguntas
                                     </a>
-
 
                                     <form
                                         method="post"
@@ -592,7 +738,6 @@ body.quiz-menu-open {
 
                 </article>
 
-
                 <!-- PARTICIPAÇÕES -->
                 <article class="history-card">
 
@@ -607,7 +752,6 @@ body.quiz-menu-open {
                         </h2>
 
                     </div>
-
 
                     <div class="history-list">
 
@@ -657,41 +801,88 @@ body.quiz-menu-open {
         </section>
 
     </main>
-<script>
-(() => {
-    const toggle = document.getElementById('quizMenuToggle');
-    const close = document.getElementById('quizMenuClose');
-    const backdrop = document.getElementById('quizMenuBackdrop');
-    const menu = document.getElementById('quizSideMenu');
 
-    if (!toggle || !close || !backdrop || !menu) return;
+    <!-- JAVASCRIPT DO MENU -->
+    <script>
+        (function () {
+            "use strict";
 
-    function openMenu() {
-        document.body.classList.add('quiz-menu-open');
-        toggle.setAttribute('aria-expanded', 'true');
-        menu.setAttribute('aria-hidden', 'false');
-    }
+            const toggle = document.getElementById("quizMenuToggle");
+            const closeButton = document.getElementById("quizMenuClose");
+            const backdrop = document.getElementById("quizMenuBackdrop");
+            const menu = document.getElementById("quizSideMenu");
 
-    function closeMenu() {
-        document.body.classList.remove('quiz-menu-open');
-        toggle.setAttribute('aria-expanded', 'false');
-        menu.setAttribute('aria-hidden', 'true');
-    }
+            if (!toggle || !closeButton || !backdrop || !menu) {
+                return;
+            }
 
-    toggle.addEventListener('click', openMenu);
-    close.addEventListener('click', closeMenu);
-    backdrop.addEventListener('click', closeMenu);
+            function abrirMenu() {
+                document.body.classList.add("quiz-menu-open");
 
-    document.addEventListener('keydown', event => {
-        if (event.key === 'Escape') {
-            closeMenu();
-        }
-    });
+                toggle.setAttribute("aria-expanded", "true");
+                toggle.setAttribute("aria-label", "Fechar menu");
 
-    menu.querySelectorAll('a').forEach(link => {
-        link.addEventListener('click', closeMenu);
-    });
-})();
-</script>
+                menu.setAttribute("aria-hidden", "false");
+                backdrop.setAttribute("aria-hidden", "false");
+
+                closeButton.focus();
+            }
+
+            function fecharMenu(devolverFoco) {
+                document.body.classList.remove("quiz-menu-open");
+
+                toggle.setAttribute("aria-expanded", "false");
+                toggle.setAttribute("aria-label", "Abrir menu");
+
+                menu.setAttribute("aria-hidden", "true");
+                backdrop.setAttribute("aria-hidden", "true");
+
+                if (devolverFoco) {
+                    toggle.focus();
+                }
+            }
+
+            /* ABRIR E FECHAR PELO HAMBÚRGUER */
+            toggle.addEventListener("click", function () {
+                const menuAberto =
+                    toggle.getAttribute("aria-expanded") === "true";
+
+                if (menuAberto) {
+                    fecharMenu(false);
+                } else {
+                    abrirMenu();
+                }
+            });
+
+            /* FECHAR PELO BOTÃO X */
+            closeButton.addEventListener("click", function () {
+                fecharMenu(true);
+            });
+
+            /* FECHAR CLICANDO NO FUNDO */
+            backdrop.addEventListener("click", function () {
+                fecharMenu(true);
+            });
+
+            /* FECHAR COM ESC */
+            document.addEventListener("keydown", function (event) {
+                if (
+                    event.key === "Escape" &&
+                    toggle.getAttribute("aria-expanded") === "true"
+                ) {
+                    fecharMenu(true);
+                }
+            });
+
+            /* FECHAR AO CLICAR EM UM LINK */
+            menu.querySelectorAll("a").forEach(function (link) {
+                link.addEventListener("click", function () {
+                    fecharMenu(false);
+                });
+            });
+
+        })();
+    </script>
+
 </body>
 </html>

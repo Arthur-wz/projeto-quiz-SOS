@@ -651,7 +651,7 @@
                  LOGIN NORMAL DJANGO
             ================================================== -->
 
-            <form method="post">
+            <form method="post" action="{% url 'login' %}">
 
                 {% csrf_token %}
 
@@ -778,12 +778,11 @@
                 </p>
 
                 <a
-                    href="/criar-usuario/"
-                    class="criar-usuario"
-                >
-                    Criar usuário
-                </a>
-
+    href="{% url 'criar_usuario' %}"
+    class="criar-usuario"
+>
+    Criar usuário
+</a>
             </div>
 
 
