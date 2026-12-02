@@ -1,3 +1,4 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -5,17 +6,299 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Temas | Quiz SOS</title>
+
     <link rel="stylesheet" href="{% static 'css/quiz.css' %}">
+
     {% if tema_css_inline %}
         <style>{{ tema_css_inline|safe }}</style>
     {% endif %}
+
+    <style>
+        /* MENU HAMBÚRGUER */
+        .qs-menu-trigger {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1002;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 5px;
+            width: 48px;
+            height: 48px;
+            padding: 12px;
+            border: 1px solid var(--border, #20395e);
+            border-radius: 14px;
+            background: var(--surface, #071630);
+            cursor: pointer;
+        }
+
+        .qs-menu-trigger span {
+            display: block;
+            width: 100%;
+            height: 2px;
+            border-radius: 5px;
+            background: var(--text, #f2f5ff);
+        }
+
+        .qs-menu-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: rgba(0, 0, 0, .65);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity .25s, visibility .25s;
+        }
+
+        .qs-menu-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1001;
+            display: flex;
+            flex-direction: column;
+            width: min(320px, 85vw);
+            height: 100vh;
+            padding: 25px 20px;
+            border-right: 1px solid var(--border, #20395e);
+            background: var(--surface, #071630);
+            transform: translateX(-100%);
+            transition: transform .25s ease;
+            overflow-y: auto;
+        }
+
+        body.qs-menu-open .qs-menu-panel {
+            transform: translateX(0);
+        }
+
+        body.qs-menu-open .qs-menu-backdrop {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .qs-menu-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border, #20395e);
+        }
+
+        .qs-menu-brand {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .qs-menu-brand strong {
+            color: var(--text, #f2f5ff);
+            font-size: 1.2rem;
+            font-weight: 900;
+        }
+
+        .qs-menu-brand span {
+            color: var(--muted, #aebed9);
+            font-size: .8rem;
+        }
+
+        .qs-menu-dismiss {
+            width: 38px;
+            height: 38px;
+            border: 1px solid var(--border, #20395e);
+            border-radius: 12px;
+            background: var(--hover, #10264d);
+            color: var(--text, #f2f5ff);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .qs-menu-account {
+            margin: 20px 0;
+            padding: 13px;
+            border: 1px solid var(--border, #20395e);
+            border-radius: 13px;
+            color: var(--muted, #aebed9);
+            overflow-wrap: anywhere;
+        }
+
+        .qs-menu-navigation {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .qs-menu-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 13px;
+            border-radius: 12px;
+            color: var(--text, #f2f5ff);
+            font-weight: 750;
+            text-decoration: none;
+            transition: background .2s;
+        }
+
+        .qs-menu-link:hover {
+            background: var(--hover, #10264d);
+        }
+
+        .qs-menu-icon {
+            display: grid;
+            place-items: center;
+            width: 25px;
+            color: var(--gold, #ffd166);
+            font-size: 1.2rem;
+        }
+
+        .qs-menu-footer {
+            margin-top: auto;
+            padding-top: 25px;
+        }
+
+        .qs-menu-footer form {
+            width: 100%;
+        }
+
+        .qs-menu-logout {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid var(--border, #20395e);
+            border-radius: 12px;
+            background: var(--hover, #10264d);
+            color: var(--red, #ff9aa5);
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        body.qs-menu-open {
+            overflow: hidden;
+        }
+
+        @media (max-width: 600px) {
+            .qs-menu-trigger {
+                top: 14px;
+                left: 12px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .qs-menu-panel,
+            .qs-menu-backdrop,
+            .qs-menu-link {
+                transition: none;
+            }
+        }
+    </style>
 </head>
+
 <body>
+
+    <!-- MENU HAMBÚRGUER -->
+    <div
+        class="qs-menu-backdrop"
+        id="qsMenuBackdrop"
+        aria-hidden="true"
+    ></div>
+
+    <button
+        class="qs-menu-trigger"
+        id="qsMenuTrigger"
+        type="button"
+        aria-label="Abrir menu"
+        aria-controls="qsMenuPanel"
+        aria-expanded="false"
+    >
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <aside
+        class="qs-menu-panel"
+        id="qsMenuPanel"
+        aria-hidden="true"
+    >
+        <div class="qs-menu-heading">
+            <div class="qs-menu-brand">
+                <strong>Quiz SOS</strong>
+                <span>Menu de navegação</span>
+            </div>
+
+            <button
+                class="qs-menu-dismiss"
+                id="qsMenuDismiss"
+                type="button"
+                aria-label="Fechar menu"
+            >
+                &times;
+            </button>
+        </div>
+
+        <div class="qs-menu-account">
+            {% if request.user.is_authenticated %}
+                Olá, {{ request.user.username }}
+            {% else %}
+                Bem-vindo ao Quiz SOS
+            {% endif %}
+        </div>
+
+        <nav class="qs-menu-navigation">
+
+            <a class="qs-menu-link" href="{% url 'home' %}">
+                <span class="qs-menu-icon">⌂</span>
+                <span>Início</span>
+            </a>
+
+            {% if request.user.is_authenticated %}
+                <a class="qs-menu-link" href="{% url 'perfil' %}">
+                    <span class="qs-menu-icon">◉</span>
+                    <span>Meu perfil</span>
+                </a>
+            {% endif %}
+
+            <a class="qs-menu-link" href="{% url 'ranking' %}">
+                <span class="qs-menu-icon">♛</span>
+                <span>Ranking</span>
+            </a>
+
+            <a class="qs-menu-link" href="{% url 'kahoot_inicio' %}">
+                <span class="qs-menu-icon">▣</span>
+                <span>Kahoot</span>
+            </a>
+
+            <a class="qs-menu-link" href="{% url 'temas' %}">
+                <span class="qs-menu-icon">◐</span>
+                <span>Temas</span>
+            </a>
+
+        </nav>
+
+        {% if request.user.is_authenticated %}
+            <div class="qs-menu-footer">
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+
+                    <button class="qs-menu-logout" type="submit">
+                        Sair da conta
+                    </button>
+                </form>
+            </div>
+        {% endif %}
+    </aside>
+
+    <!-- CONTEÚDO DA PÁGINA DE TEMAS -->
     <main class="page-shell">
         <section class="result-layout">
+
             <article class="result-card">
                 <span class="eyebrow">Personalizacao</span>
-                <h1 class="section-title">Escolha o tema da sua experiencia</h1>
+
+                <h1 class="section-title">
+                    Escolha o tema da sua experiencia
+                </h1>
+
                 <p class="hero-copy">
                     Todos os temas ficam liberados automaticamente para quem estiver logado.
                 </p>
@@ -23,29 +306,47 @@
                 {% if messages %}
                     <div class="alerts">
                         {% for message in messages %}
-                            <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+                            <div class="alert alert-{{ message.tags|default:'info' }}">
+                                {{ message }}
+                            </div>
                         {% endfor %}
                     </div>
                 {% endif %}
 
                 <div class="result-actions">
-                    <a href="{% url 'home' %}" class="btn btn-secondary">Voltar ao inicio</a>
+                    <a href="{% url 'home' %}" class="btn btn-secondary">
+                        Voltar ao inicio
+                    </a>
+
                     {% if not request.user.is_authenticated %}
-                        <a href="{% url 'login' %}" class="btn btn-primary">Entrar para ativar</a>
+                        <a href="{% url 'login' %}" class="btn btn-primary">
+                            Entrar para ativar
+                        </a>
                     {% endif %}
                 </div>
 
             </article>
 
+            <!-- CATÁLOGO DE TEMAS -->
             <div class="themes-grid">
+
                 {% for item in catalogo_temas %}
+
                     <article class="theme-card {% if item.ativo %}is-active{% endif %}">
+
                         <div class="theme-head">
-                            <span class="eyebrow">{{ item.tema.nome }}</span>
-                            <span class="chip chip-blue">Disponivel</span>
+                            <span class="eyebrow">
+                                {{ item.tema.nome }}
+                            </span>
+
+                            <span class="chip chip-blue">
+                                Disponivel
+                            </span>
                         </div>
 
-                        <p class="theme-copy">{{ item.tema.descricao }}</p>
+                        <p class="theme-copy">
+                            {{ item.tema.descricao }}
+                        </p>
 
                         <div class="theme-swatches">
                             {% for cor in item.tema.preview_cores %}
@@ -53,24 +354,93 @@
                             {% endfor %}
                         </div>
 
-                        <p class="panel-note">{{ item.tema.resumo }}</p>
+                        <p class="panel-note">
+                            {{ item.tema.resumo }}
+                        </p>
 
                         <div class="theme-actions">
+
                             {% if item.ativo %}
-                                <span class="theme-status is-active">Tema ativo</span>
+
+                                <span class="theme-status is-active">
+                                    Tema ativo
+                                </span>
+
                             {% elif request.user.is_authenticated and item.liberado %}
-                                <form method="post" action="{% url 'ativar_tema' item.tema.slug %}">
+
+                                <form
+                                    method="post"
+                                    action="{% url 'ativar_tema' item.tema.slug %}"
+                                >
                                     {% csrf_token %}
-                                    <button type="submit" class="btn btn-primary">Ativar tema</button>
+
+                                    <button type="submit" class="btn btn-primary">
+                                        Ativar tema
+                                    </button>
                                 </form>
+
                             {% else %}
-                                <span class="theme-status">Entre para personalizar</span>
+
+                                <span class="theme-status">
+                                    Entre para personalizar
+                                </span>
+
                             {% endif %}
+
                         </div>
+
                     </article>
+
                 {% endfor %}
+
             </div>
+
         </section>
     </main>
+
+    <!-- JAVASCRIPT DO MENU -->
+    <script>
+        (() => {
+            const trigger = document.getElementById("qsMenuTrigger");
+            const panel = document.getElementById("qsMenuPanel");
+            const backdrop = document.getElementById("qsMenuBackdrop");
+            const dismiss = document.getElementById("qsMenuDismiss");
+
+            if (!trigger || !panel || !backdrop || !dismiss) {
+                return;
+            }
+
+            function abrirMenu() {
+                document.body.classList.add("qs-menu-open");
+
+                trigger.setAttribute("aria-expanded", "true");
+                panel.setAttribute("aria-hidden", "false");
+                backdrop.setAttribute("aria-hidden", "false");
+            }
+
+            function fecharMenu() {
+                document.body.classList.remove("qs-menu-open");
+
+                trigger.setAttribute("aria-expanded", "false");
+                panel.setAttribute("aria-hidden", "true");
+                backdrop.setAttribute("aria-hidden", "true");
+            }
+
+            trigger.addEventListener("click", abrirMenu);
+            dismiss.addEventListener("click", fecharMenu);
+            backdrop.addEventListener("click", fecharMenu);
+
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape") {
+                    fecharMenu();
+                }
+            });
+
+            panel.querySelectorAll("a").forEach(function (link) {
+                link.addEventListener("click", fecharMenu);
+            });
+        })();
+    </script>
+
 </body>
 </html>
