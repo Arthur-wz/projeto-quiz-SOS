@@ -8,7 +8,16 @@ from datetime import datetime, time, timedelta
 
 from django.contrib import messages
 
-from django.contrib.auth import authenticate, login as auth_login, logout as auth_logout
+from django.contrib.auth import (
+    authenticate,
+    login as auth_login,
+    logout as auth_logout,
+    update_session_auth_hash,
+)
+
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email, URLValidator
+from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.decorators import login_required
 
 from django.contrib.auth.models import User
@@ -38,6 +47,8 @@ from .models import (
     ParticipanteSalaKahoot,
 
     PerfilUsuario,
+
+    PerfilPublico,
 
     Pergunta,
 
